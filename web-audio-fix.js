@@ -4,6 +4,9 @@
       started silently on the first tap, and new Audio() hands those out instead of fresh ones.
    2. The first tap also resumes Web Audio and asks iOS 17+ to treat the page as media playback,
       so the game's tones play even with the ring/silent switch on silent.
+   4. iPhone Safari: 100vh is taller than the visible page, so the canvas was stretched (blurry) and cut off,
+      and every toolbar wobble re-sized and re-painted the scene (flicker). Pin the page to the visible
+      area and ignore resize events where the size didn't change.
    3. Safari can't always play the Ogg Opus voice clips (non-English), so .ogg falls back to .mp3. */
 (function () {
   var NativeAudio = window.Audio;
@@ -49,4 +52,14 @@
     ['touchend', 'click', 'keydown'].forEach(function (t) { removeEventListener(t, unlock, true); });
   }
   ['touchend', 'click', 'keydown'].forEach(function (t) { addEventListener(t, unlock, true); });
+
+  // 4. layout: fit the visible area exactly, skip no-change resizes
+  var st = document.createElement('style');
+  st.textContent = 'html,body{position:fixed;top:0;left:0;right:0;bottom:0;overscroll-behavior:none}canvas#c{width:100%!important;height:100%!important}';
+  (document.head || document.documentElement).appendChild(st);
+  var lastW = innerWidth, lastH = innerHeight;
+  addEventListener('resize', function (e) {
+    if (innerWidth === lastW && innerHeight === lastH) { e.stopImmediatePropagation(); return; }
+    lastW = innerWidth; lastH = innerHeight;
+  }, true);
 })();
