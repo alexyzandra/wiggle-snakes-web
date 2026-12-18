@@ -1,0 +1,25 @@
+/* Wiggle Snakes: shared type rules for every HTML screen (2026-12-17).
+   Hand-written; the values come from tokens.css (design/tokens/theme.tokens.json > type). Rules and the role table:
+   design/design-system.md > Typography. New screens: inherit from here, use a --type-* role, never a raw px size.
+   Old Android 5/6 WebViews: plain properties only. */
+
+/* 1. One family and one rhythm for the whole page; everything inherits it. */
+html { font-family: var(--font-body); font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Line height is set per role, not on html, so screens built before these rules keep their spacing. */
+button, input, select, textarea { font-family: inherit; }
+
+/* 2. Roles, for markup that wants a role by class. Screens may also use the variables in their own rules. */
+.ty-title   { font-size: var(--type-title);   font-weight: var(--type-w-heavy);   line-height: var(--type-lh-tight); }
+.ty-heading { font-size: var(--type-heading); font-weight: var(--type-w-heavy);   line-height: var(--type-lh-tight); }
+.ty-body    { font-size: var(--type-body);    font-weight: var(--type-w-regular); line-height: var(--type-lh-body); }
+.ty-row     { font-size: var(--type-body);    font-weight: var(--type-w-bold);    line-height: var(--type-lh-ui); }
+.ty-sub     { font-size: var(--type-sub);     font-weight: var(--type-w-regular); line-height: var(--type-lh-ui); }
+.ty-label   { font-size: var(--type-label);   font-weight: var(--type-w-heavy);   line-height: var(--type-lh-ui); letter-spacing: var(--type-tracking-label); text-transform: uppercase; }
+.ty-number  { font-size: var(--type-number);  font-weight: var(--type-w-heavy);   line-height: var(--type-lh-tight); }
+.ty-bubble  { font-size: var(--type-bubble);  font-weight: var(--type-w-heavy);   line-height: var(--type-lh-ui); }
+/* Chinese has no capitals and needs no tracking. */
+html[lang=zh] .ty-label { text-transform: none; letter-spacing: 0; }
+@media (min-width: 700px) { .ty-title { font-size: var(--type-title-lg); } }
+
+/* Keep the map's profile and free play shortcuts out of the friend picker. */
+.meeting-friends #themeBtn, .meeting-friends #sandboxBtn { display:none !important; }

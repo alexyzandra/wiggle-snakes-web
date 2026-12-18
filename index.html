@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Wiggle Snakes – Watercolor</title>
+<meta name="claude:search" content="A touch-first game for young children where cartoon snakes slither around a garden, ocean or night scene. A map of five wordless Garden levels teaches one move each: feed a snake from a berry bush, lure it home with berries, bounce it with rocks, tap to turn it, and bridge a stream with a log; finishing levels unlocks hats. A sandbox free-play mode with every toy stays open from the map. Players drop rocks, logs, holes, food and more snakes from a tray; snakes steer around rocks, climb over logs, tunnel between holes, and turn when tapped. Eggs wobble and hatch baby snakes that follow the grown-ups, and a design studio lets kids pick colours, patterns, eyes and hats for their own snake. Watercolor art with simple sounds and no text. A prototype for a preschool snake game, like a digital toy box or sandbox.">
+
+<script>
+/* Old-phone check, written in old JavaScript (ES5) on purpose so it runs everywhere.
+   Hand-me-down phones can carry a web engine (Android System WebView / Chrome) that never updated.
+   The game needs about Chrome 55 (async functions, pointer events). If the engine is older, show grown-ups
+   one card that says how to update it, instead of a blank screen. Test it in a browser with #old-engine. */
+(function () {
+  var ok = true;
+  try { new Function('return async function(){}'); } catch (e) { ok = false; }
+  if (!window.PointerEvent || !window.URLSearchParams || !Object.entries || !String.prototype.padStart || !window.Promise) ok = false;
+  if (location.hash === '#old-engine') ok = false;
+  window.ENGINE_OK = ok;
+  if (ok) return;
+  var lang = ((function () { try { return localStorage.getItem('wiggleSnakes.lang'); } catch (e) {} })() || navigator.language || 'en').slice(0, 2);
+  var T = {
+    en: ['This phone needs one update', 'Wiggle Snakes runs inside the phone’s web engine, and this one is too old. Updating it is free and also makes other apps safer.', 'Open the Play Store and update “Android System WebView” (on Android 7, 8 and 9 update “Google Chrome” instead). Then open Wiggle Snakes again.', 'Open the Play Store'],
+    es: ['Este teléfono necesita una actualización', 'Wiggle Snakes funciona dentro del motor web del teléfono, y este es demasiado antiguo. Actualizarlo es gratis.', 'Abre Play Store y actualiza “Android System WebView” (en Android 7, 8 y 9, actualiza “Google Chrome”). Después abre Wiggle Snakes otra vez.', 'Abrir Play Store'],
+    pt: ['Este celular precisa de uma atualização', 'Wiggle Snakes roda dentro do motor web do celular, e este é antigo demais. Atualizar é grátis.', 'Abra a Play Store e atualize “Android System WebView” (no Android 7, 8 e 9, atualize o “Google Chrome”). Depois abra o Wiggle Snakes de novo.', 'Abrir a Play Store'],
+    fr: ['Ce téléphone a besoin d’une mise à jour', 'Wiggle Snakes fonctionne dans le moteur web du téléphone, et celui-ci est trop ancien. La mise à jour est gratuite.', 'Ouvrez le Play Store et mettez à jour « Android System WebView » (sur Android 7, 8 et 9, mettez à jour « Google Chrome »). Puis rouvrez Wiggle Snakes.', 'Ouvrir le Play Store'],
+    de: ['Dieses Handy braucht ein Update', 'Wiggle Snakes läuft in der Web-Engine des Handys, und diese ist zu alt. Das Update ist kostenlos.', 'Öffne den Play Store und aktualisiere „Android System WebView“ (unter Android 7, 8 und 9 stattdessen „Google Chrome“). Dann Wiggle Snakes neu öffnen.', 'Play Store öffnen'],
+    zh: ['这部手机需要更新', 'Wiggle Snakes 运行在手机的网页引擎里，而这部手机的引擎太旧了。更新是免费的。', '打开 Play 商店，更新“Android System WebView”（Android 7、8、9 请更新“Google Chrome”）。然后重新打开 Wiggle Snakes。', '打开 Play 商店']
+  }[lang] || null;
+  if (!T) T = ['This phone needs one update', 'Wiggle Snakes runs inside the phone’s web engine, and this one is too old. Updating it is free and also makes other apps safer.', 'Open the Play Store and update “Android System WebView” (on Android 7, 8 and 9 update “Google Chrome” instead). Then open Wiggle Snakes again.', 'Open the Play Store'];
+  function show() {
+    var d = document.createElement('div');
+    d.setAttribute('style', 'visibility:visible!important;display:block!important;position:fixed;top:0;left:0;right:0;bottom:0;z-index:99;background:#e8f1e4;overflow:auto;font:16px/1.4 sans-serif;color:#203f3c;text-align:center');
+    d.innerHTML = '<div style="max-width:420px;margin:0 auto;padding:28px 22px"><div style="font-size:56px">🐍</div><h2 style="margin:6px 0 10px;font-size:22px"></h2><p></p><p style="background:#fffbed;border-radius:18px;padding:12px 14px"></p>' +
+      '<button style="width:100%;font:bold 17px sans-serif;border:none;padding:14px;border-radius:24px;background:#196b58;color:#fff;margin-top:8px"></button></div>';
+    d.getElementsByTagName('h2')[0].textContent = T[0];
+    d.getElementsByTagName('p')[0].textContent = T[1];
+    d.getElementsByTagName('p')[1].textContent = T[2];
+    var b = d.getElementsByTagName('button')[0]; b.textContent = T[3];
+    var last = 0;
+    function go(e) { // the game's touch handlers cancel clicks, so the button answers touch and pointer events itself
+      if (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); }
+      if (Date.now() - last < 1500) return; last = Date.now();
+      if (window.GameVoice && GameVoice.updateWebView) GameVoice.updateWebView();
+      else location.href = 'https://play.google.com/store/apps/details?id=com.google.android.webview';
+    }
+    b.onclick = go; b.addEventListener('touchend', go); if (window.PointerEvent) b.addEventListener('pointerup', go);
+    ['touchstart', 'pointerdown', 'mousedown'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+    document.body.appendChild(d);
+  }
+  if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+})();
+</script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="ui.css">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--ws-black);touch-action:none;
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,sans-serif}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none}
+  .btn{border-radius:50%;border:5px solid var(--ws-white-a92);background:var(--ws-white-a30);
+    line-height:1;display:grid;place-items:center;padding:0;touch-action:none;
+    box-shadow:0 5px 0 var(--ws-shade-a22);cursor:pointer;transition:transform .18s, background .18s}
+  .btn:active{transform:scale(.88)}
+  .tray{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:12px;z-index:2;
+    padding:10px 16px;border-radius:44px;background:var(--ws-white-a35);backdrop-filter:blur(6px)}
+  .tray{--b:36px}
+  /* 8 buttons must fit: width = 8 buttons + 7 gaps + padding, inside 100vw - 12px (free play shows all 8) */
+  /* --n: buttons showing (setUI sets it; free play shows all 8, levels one to three) */
+  @supports (width:clamp(1px,2px,3px)){.tray{--b:clamp(28px,calc((100vw - 44px - (var(--n,8) - 1) * 12px) / var(--n,8)),62px)}
+    @media (max-width:520px){.tray{--b:clamp(28px,calc((100vw - 26px - (var(--n,8) - 1) * 6px) / var(--n,8)),62px)}}}
+  .tray{max-width:calc(100vw - 12px);box-sizing:border-box}
+  .tray .btn{width:var(--b);height:var(--b);font-size:calc(var(--b)*.5);flex:none}
+  .worlds{position:fixed;top:12px;left:12px;display:flex;gap:10px;z-index:2}
+  .worlds .btn{width:50px;height:50px;font-size:24px}
+  .worlds .btn.on{background:var(--ws-white-a75);transform:scale(1.12)}
+  .sandbox{position:fixed;left:16px;bottom:16px;width:84px;height:84px;font-size:44px;z-index:2;background:var(--ws-sun);animation:wig 2.4s ease-in-out infinite}
+  .snd{position:fixed;top:12px;right:12px;width:50px;height:50px;font-size:24px;z-index:2}
+  #snakeBtn{background-size:120%;background-position:center;background-repeat:no-repeat;color:transparent}
+  .studio{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--ws-white-a93);border-radius:28px 28px 0 0;
+    padding:12px 10px 16px;max-height:58vh;overflow:auto;box-shadow:0 -6px 24px var(--ws-shade-a20)}
+  .studio .row{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:6px 0}
+  .studio .row:not(.top){padding-top:8px;border-top:2px dashed var(--ws-shade-a07)}
+  .studio .btn{width:48px;height:48px;font-size:24px;border-width:4px;box-shadow:0 3px 0 var(--ws-shade-a18);background-size:cover}
+  .studio .btn.sel{outline:4px solid var(--ws-charcoal-2);outline-offset:2px;transform:scale(1.1)}
+  .studio .btn.big{width:62px;height:62px;font-size:30px}
+  .studio .btn.go{background:var(--ws-go)}
+  /* Studio fits on one screen, no scrolling: colours as one line of small swatches, pickers paired up.
+     Portrait: a panel along the bottom. Landscape: a panel on the right, the preview snake on the left (updateStudio). */
+  .studio{--sb:42px;--sw:24px;--sh:var(--sb)} /* old WebViews (before Chrome 79) have no clamp()/min() */
+  /* --pw: the panel's width. --cn: colours per line (12 in one line; 6 in two lines on tall phones).
+     --hp: hats per line, set by renderStudio (hats wrap into two lines; more hats arrive with each world). */
+  @supports (width:clamp(1px,2px,3px)){
+    .studio{--pw:100vw;--cn:12;--sb:clamp(36px,6.5vh,48px);--sw:min(44px,calc((var(--pw) - 34px)/var(--cn) - 6px))}
+    #rowHat{--sh:min(var(--sb),calc((var(--pw) - 34px)/var(--hp,8) - 6px))}
+    /* even lines: a fixed number of buttons per line */
+    .studio #rowA,.studio #rowB{display:grid;grid-template-columns:repeat(var(--cn),var(--sw));justify-content:center}
+    .studio #rowHat{display:grid;grid-template-columns:repeat(var(--hp,8),var(--sh));justify-content:center}
+    @media (orientation:portrait) and (min-height:780px){.studio{--cn:6;--sw:min(44px,calc((var(--pw) - 34px)/6 - 8px))}}
+    @media (orientation:portrait) and (min-width:700px){.studio{--cn:12;--sb:clamp(36px,5.5vh,64px);--sw:min(56px,calc((var(--pw) - 34px)/12 - 8px))}}
+  }
+  .studio{max-height:76vh;padding:8px 10px 12px;
+    display:grid;grid-template-columns:1fr 1fr;column-gap:10px;align-content:center;
+    grid-template-areas:"top top" "a a" "b b" "pat pat" "eyes size" "hat hat" "voice voice"}
+  .studio[hidden]{display:none}
+  .studio .row{gap:6px;margin:3px 0;flex-wrap:nowrap}
+  .studio #rowHat{flex-wrap:wrap;row-gap:6px}
+  .studio #rowA,.studio #rowB{flex-wrap:wrap}
+  .studio .row:not(.top){padding-top:6px}
+  .studio .row.top{grid-area:top} #rowA{grid-area:a} #rowB{grid-area:b} #rowPat{grid-area:pat} #rowEyes{grid-area:eyes}
+  #rowSize{grid-area:size} #rowHat{grid-area:hat} #rowVoice{grid-area:voice}
+  .studio .btn{width:var(--sb);height:var(--sb);font-size:calc(var(--sb)*.5);border-width:3px;flex:none}
+  .studio #rowA .btn,.studio #rowB .btn{width:var(--sw);height:var(--sw)}
+  .studio #rowHat .btn{width:var(--sh);height:var(--sh)}
+  .studio .btn.big{width:calc(var(--sb)*1.2);height:calc(var(--sb)*1.2);font-size:calc(var(--sb)*.6)}
+  .studio .btn img{max-height:80%;max-width:80%}
+  @media (orientation:landscape){
+    .studio{left:auto;top:0;width:66vw;max-width:620px;max-height:none;border-radius:28px 0 0 28px;
+      grid-template-areas:"top top" "a a" "b b" "pat voice" "eyes size" "hat hat"}
+    body.studio-on #snd,body.studio-on #voice,body.studio-on #themeBtn{display:none!important}
+    .studio{--sb:34px}
+  }
+  @supports (width:clamp(1px,2px,3px)){@media (orientation:landscape){
+    .studio{--pw:min(66vw,620px);--sb:clamp(28px,calc((100vh - 120px)/6.6),46px);--sw:min(var(--sb),calc((var(--pw) - 34px)/12 - 6px))}}
+    @media (orientation:landscape) and (min-height:700px){
+      .studio{max-width:780px;--pw:min(66vw,780px);--sb:clamp(40px,calc((100vh - 160px)/6),62px);--sw:min(54px,calc((var(--pw) - 34px)/12 - 8px))}}}
+  body.studio-on .sandbox{display:none}
+  .win{position:fixed;top:0;right:0;bottom:0;left:0;z-index:4;display:grid;place-items:center;background:var(--ws-white-a30)}
+  .win[hidden]{display:none}
+  .win .card{display:flex;flex-direction:column;align-items:center;gap:8px;animation:pop .55s cubic-bezier(.3,1.6,.5,1)}
+  .win .star{font-size:24vmin;font-size:clamp(90px,24vmin,160px);line-height:1;animation:wig 1.6s ease-in-out infinite}
+  .win .reward{font-size:58px;line-height:1;padding:14px;border-radius:50%;background:var(--ws-white);box-shadow:0 0 0 6px var(--ws-sun),0 8px 24px var(--ws-shade-a20);animation:pop .6s .5s both cubic-bezier(.3,1.6,.5,1)}
+  .win .row{display:flex;gap:16px;margin-top:12px}
+  .win .btn{width:74px;height:74px;font-size:34px}
+  .win .btn.go{background:var(--ws-go)}
+  @keyframes pop{from{transform:scale(.2);opacity:0}}
+  @keyframes wig{50%{transform:rotate(10deg) scale(1.08)}}
+  body.studio-on .tray, body.studio-on .worlds{display:none}
+  @media (max-width:520px){ .tray{gap:6px;padding:8px 10px} .tray .btn{border-width:3px} }
+  html:not(.classic) .tray [data-k="rock"], html:not(.classic) .tray [data-k="log"] {color:transparent;background-position:center;background-size:80% auto;background-repeat:no-repeat}
+  html:not(.classic) .tray [data-k="rock"] {background-image:url(rock.png)}
+  html:not(.classic) .tray [data-k="log"] {background-image:url(log.png)}
+  html:not(.classic) .tray [data-k="hole"], html:not(.classic) .tray [data-k="egg"], html:not(.classic) #foodBtn {color:transparent;background-position:center;background-size:74% auto;background-repeat:no-repeat}
+  html:not(.classic) .tray [data-k="hole"] {background-image:url(hole.png)}
+  html:not(.classic) .tray [data-k="egg"] {background-image:url(egg.png);background-size:auto 76%}
+  html:not(.classic) #foodBtn {background-image:url(berry.png);background-size:auto 75%}
+  /* Watercolor look: painted art in place of emoji (Original keeps the emoji). */
+  html:not(.classic) .worlds [data-w], html:not(.classic) .win .star {color:transparent;background-position:center;background-repeat:no-repeat}
+  html:not(.classic) .worlds [data-w="0"] {background-image:url(flower.png);background-size:72% auto}
+  html:not(.classic) .worlds [data-w="1"] {background-image:url(shell.png);background-size:70% auto}
+  html:not(.classic) .worlds [data-w="2"] {background-image:url(moon.png);background-size:70% auto}
+  html:not(.classic) .win .star {background-image:url(star.png);background-size:contain}
+  html:not(.classic) #ask section>div:first-child, html:not(.classic) #help .snake {color:transparent;background:url(blue-head.png) center/contain no-repeat}
+  /* Painted win-card buttons (snake-art/win_and_hole.py, sheet 64125): one set, same wash disc, the icon's colour tells them apart. */
+  html:not(.classic) #homeBtn, html:not(.classic) .win .btn {color:transparent;background-position:center;background-repeat:no-repeat;background-size:66% auto}
+  html:not(.classic) #homeBtn, html:not(.classic) #mapBtn {background-image:url(win-home.png)}
+  html:not(.classic) #againBtn {background-image:url(win-replay.png)}
+  html:not(.classic) #nextBtn {background-image:url(win-next.png);background-color:var(--ws-white-a30)}
+  html:not(.classic) .win .reward.bow {color:transparent;background:var(--ws-white) url(bow.png) center/76% auto no-repeat;width:58px;height:58px}
+  /* Painted prizes and button icons (snake-art/icons.py, finish_icons.py): ic-<name>.png. The Original look keeps the emoji. */
+  html:not(.classic) .win .reward.flower, html:not(.classic) .win .reward.party, html:not(.classic) .win .reward.cool, html:not(.classic) .win .reward.crown {color:transparent;background:var(--ws-white) center/72% auto no-repeat;width:58px;height:58px}
+  html:not(.classic) .win .reward.flower {background-image:url(ic-flower.png)}
+  html:not(.classic) .win .reward.party {background-image:url(ic-party.png);background-size:auto 76%}
+  html:not(.classic) .win .reward.cool {background-image:url(ic-glasses.png);background-size:84% auto}
+  html:not(.classic) .win .reward.crown {background-image:url(ic-crown.png);background-size:80% auto}
+  html:not(.classic) .win .reward.tri, html:not(.classic) .win .reward.lashes, html:not(.classic) .win .reward.rainbow, html:not(.classic) .win .reward.big, html:not(.classic) .win .reward.trophy {color:transparent;background:var(--ws-white) center/74% auto no-repeat;width:58px;height:58px}
+  html:not(.classic) .win .reward.tri {background-image:url(ic-stripes.png)}
+  html:not(.classic) .win .reward.lashes {background-image:url(ic-lashes.png);background-size:84% auto}
+  html:not(.classic) .win .reward.rainbow {background-image:url(ic-rainbow.png);background-size:86% auto}
+  html:not(.classic) .win .reward.big {background-image:url(ic-big.png);background-size:auto 80%}
+  html:not(.classic) .win .reward.trophy {background-image:url(ic-trophy.png);background-size:auto 80%}
+  html:not(.classic) .win .reward.baby, html:not(.classic) .win .reward.sun {color:transparent;background:var(--ws-white) center/80% auto no-repeat;width:58px;height:58px}
+  html:not(.classic) .win .reward.baby {background-image:url(ic-baby.png)}
+  html:not(.classic) .win .reward.sun {background-image:url(ic-sunhat.png);background-size:86% auto}
+  html:not(.classic) .tray [data-k="design"], html:not(.classic) .tray [data-k="sweep"], html:not(.classic) #sandboxBtn, html:not(.classic) #snd, html:not(.classic) #themeBtn, html:not(.classic) #voice,
+  html:not(.classic) .studio .row.top .btn {color:transparent;background-position:center;background-repeat:no-repeat;background-size:66% auto}
+  html:not(.classic) .tray [data-k="design"] {background-image:url(ic-palette.png);background-size:76% auto}
+  html:not(.classic) .tray [data-k="sweep"] {background-image:url(ic-broom.png);background-size:auto 76%}
+  html:not(.classic) #sandboxBtn {background-image:url(ic-toybox.png);background-size:80% auto}
+  html:not(.classic) #snd {background-image:url(ic-speaker.png);background-size:74% auto}
+  html:not(.classic) #snd.muted {background-image:url(ic-muted.png)}
+  html:not(.classic) #themeBtn {background-image:url(ic-gear.png)}
+  html:not(.classic) #voice[data-state="talk"] {background-image:url(ic-talk.png);background-size:70% auto}
+  html:not(.classic) #voice[data-state="muted"] {background-image:url(ic-muted.png);background-size:74% auto}
+  html:not(.classic) #voice[data-state="again"] {background-image:url(win-replay.png)}
+  html:not(.classic) .studio [data-act="close"] {background-image:url(ic-cross.png);background-size:56% auto}
+  html:not(.classic) .studio [data-act="dice"] {background-image:url(ic-dice.png)}
+  html:not(.classic) .studio [data-act="done"] {background-image:url(ic-check.png);background-color:var(--ws-white-a30)}
+  html:not(.classic) .studio [data-act="hat"][data-v="none"] {background-image:radial-gradient(circle,transparent 52%,var(--ws-pebble-a35) 54% 60%,transparent 62%)}
+  html:not(.classic) .studio .btn img {display:block;margin:auto}
+  html:not(.classic) #nap .moon, html:not(.classic) #nap .zz {color:transparent;background:center/contain no-repeat}
+  html:not(.classic) #nap .moon {background-image:url(moon.png)}
+  html:not(.classic) #nap .zz {background-image:url(ic-zzz.png)}
+  /* Short landscape phones: keep the whole voice question on screen without scrolling. */
+  @media (max-height:440px){
+    html #ask section,html #help section{padding:10px 18px;width:88vw;max-width:420px}
+    html #ask section>div:first-child,html #help .snake{font-size:26px!important}
+    html #ask h2,html #help h2{font-size:19px;margin:0 0 2px}
+    html #ask p,html #help p{font-size:14px;margin:2px 0 6px}
+    html #ask button,html #help button{padding:8px;font-size:15px;margin:3px 0}
+    html #ask #why{padding:4px;font-size:13px}
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><script>
+// Look: 'watercolor' (default) or 'original'. Saved by theme.js; ?theme=original overrides for testing.
+var THEME=(function(){var q=new URLSearchParams(location.search).get('theme');if(q)return q;try{return localStorage.getItem('wiggleSnakes.theme')}catch(e){}})()==='original'?'original':'watercolor';
+var CLASSIC=THEME==='original';
+if(CLASSIC)document.documentElement.classList.add('classic');
+window.addEventListener('error', function(e) {
+  if (document.getElementById('gameError')) return;
+  if (e.target && e.target.getAttribute && e.target.getAttribute('data-optional')) return; // optional extras (lipsync.js mouth tracks) never stop the game
+  var msg=document.createElement('div');
+  msg.id='gameError';
+  msg.style.cssText='position:fixed;top:25%;left:5%;width:90%;box-sizing:border-box;padding:14px;background:white;color:#302943;border-radius:12px;font:16px sans-serif;z-index:99999;overflow-wrap:anywhere';
+  msg.textContent='Watercolor 0.10 • '+(e.message || 'Could not load artwork')+' • '+(e.filename || (e.target && e.target.src) || '').split('/').pop().slice(0,60)+':'+(e.lineno || 0);
+  document.body.appendChild(msg);
+}, true);
+</script><script src="i18n.js"></script><script src="lang-es.js"></script><script src="lang-pt.js"></script><script src="lang-fr.js"></script><script src="lang-de.js"></script><script src="lang-zh.js"></script><script src="dialogue.js"></script><script src="voice.js"></script><script src="lipsync.js"></script><script src="intro.js"></script><script src="paint.js"></script><script src="pieces.js"></script><script src="study.js"></script><script src="motion.js"></script><script src="theme.js"></script>
+<div class="worlds">
+  <button class="btn" id="homeBtn" aria-label="Map">🏠</button>
+  <button class="btn on" data-w="0" aria-label="Garden">🌼</button>
+  <button class="btn" data-w="1" aria-label="Ocean">🌊</button>
+  <button class="btn" data-w="2" aria-label="Night">🌙</button>
+</div>
+<div class="tray" id="tray">
+  <button class="btn" data-k="snake" aria-label="Add a snake" id="snakeBtn">🐍</button>
+  <button class="btn" data-k="rock" aria-label="Rock">🪨</button>
+  <button class="btn" data-k="log" aria-label="Log">🪵</button>
+  <button class="btn" data-k="hole" aria-label="Hole">🕳️</button>
+  <button class="btn" data-k="egg" aria-label="Egg">🥚</button>
+  <button class="btn" data-k="food" aria-label="Food" id="foodBtn">🍓</button>
+  <button class="btn" data-k="design" aria-label="Make a snake">🎨</button>
+  <button class="btn" data-k="sweep" aria-label="Tidy up">🧹</button>
+</div>
+<button class="btn sandbox" id="sandboxBtn" aria-label="Sandbox: play with everything">🧸</button>
+<button class="btn snd" id="snd" aria-label="Sound effects">🔊</button>
+<div class="win" id="win" hidden>
+  <div class="card">
+    <div class="star">⭐</div>
+    <div class="reward" id="reward">🎀</div>
+    <div class="row">
+      <button class="btn" id="mapBtn" aria-label="Map">🏠</button>
+      <button class="btn" id="againBtn" aria-label="Play again">🔁</button>
+      <button class="btn go" id="nextBtn" aria-label="Next">▶️</button>
+    </div>
+  </div>
+</div>
+<div class="studio" id="studio" hidden>
+  <div class="row top">
+    <button class="btn big" data-act="close" aria-label="Close">✖️</button>
+    <button class="btn big" data-act="dice" aria-label="Surprise me">🎲</button>
+    <button class="btn big go" data-act="done" aria-label="Done">✅</button>
+  </div>
+  <div class="row" id="rowA"></div>
+  <div class="row" id="rowB"></div>
+  <div class="row" id="rowPat"></div>
+  <div class="row" id="rowEyes"></div>
+  <div class="row" id="rowHat"></div>
+  <div class="row" id="rowSize"></div>
+  <div class="row" id="rowVoice"></div>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   Wiggle Snakes – Watercolor prototype
+   World is a ground plane (x, y) plus height z. Screen y = y - z.
+   Snakes: head steers (targets + obstacle avoidance), body follows the
+   head's recorded 3D trail, so hops, climbs and tunnels ripple down it.
+   ===================================================================== */
+const cv = document.getElementById('c');
+let cx = cv.getContext('2d');
+let W, H, DPR, S = 1, baseR = 22;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+const TAU = Math.PI * 2;
+const GRAV = () => 2000 * S;
+
+/* ---------------- sound ---------------- */
+let AC = null, muted = false;
+let triedFS = false;
+function ac() {
+  // first touch: go fullscreen on phones/tablets so browser bars don't eat the play area
+  if (!triedFS && matchMedia('(pointer:coarse)').matches) {
+    triedFS = true;
+    try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (e) {}
+  }
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (AC && AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(f, dur = .15, type = 'sine', vol = .2, slide = 1, delay = 0) {
+  const a = ac(); if (!a || muted) return;
+  const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide !== 1) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .05);
+}
+var sunFx = { x: -1e4, y: -1e4, at: 0, a: 0, t: 9, spin: 0 }, skyLook = { clouds: false }; // sky-tap.js: where the sun was drawn, how long since it was tapped
+const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
+const SFX = {
+  pop: () => tone(rnd(600, 900), .12, 'sine', .22, 2),
+  drop: () => tone(rnd(800, 1000), .2, 'triangle', .12, .55),
+  thud: () => tone(rnd(110, 150), .22, 'sine', .35, .5),
+  tok: () => tone(rnd(500, 600), .08, 'square', .06, .7),
+  gulp: () => { tone(320, .12, 'sine', .3, .5); tone(220, .18, 'sine', .3, .6, .1); },
+  boing: () => tone(rnd(180, 240), .4, 'sine', .25, 2.6),
+  squeak: () => tone(1200, .15, 'triangle', .14, 1.6),
+  dive: () => tone(600, .35, 'triangle', .16, .3),
+  popout: () => tone(260, .3, 'sine', .25, 3),
+  giggle: () => { for (let i = 0; i < 6; i++) tone(720 + (i % 2) * 160 + i * 30, .08, 'triangle', .12, 1.25, i * .075); },
+  note: i => tone(SCALE[i % SCALE.length], .45, 'triangle', .2),
+  party: () => { [0, 2, 4, 7].forEach((k, i) => tone(SCALE[k], .3, 'triangle', .16, 1, i * .1)); },
+  hiss: () => tone(rnd(2000, 2600), .12, 'sawtooth', .03, .8),
+  rain: () => { for (let i = 0; i < 5; i++) tone(rnd(1200, 1800), .05, 'sine', .06, .7, i * .06); },
+  crack: () => { tone(rnd(1400, 1900), .04, 'square', .05, .5); tone(rnd(1000, 1300), .04, 'square', .04, .5, .05); },
+  hatch: () => { [0, 2, 4, 5, 7, 9].forEach((k, i) => tone(SCALE[k] * 2, .16, 'triangle', .14, 1, i * .07)); },
+  sweep: () => { for (let i = 0; i < 4; i++) tone(900 - i * 120, .1, 'triangle', .1, .8, i * .05); },
+};
+
+/* ---------------- worlds ---------------- */
+const WORLDS = [
+  { name: 'garden', groundY: .36, treat: 'berry', icon: '🍓', glow: false, float: 0,
+    rock: ['#b3b9c6', '#6b7280'], dirt: '#8a5a2b', hole: ['#4a2e14', '#a87a46'] },
+  { name: 'ocean', groundY: .08, treat: 'pearl', icon: '🫧', glow: false, float: 16,
+    rock: ['#ff8f7a', '#c4553f'], dirt: '#d9b46a', hole: ['#6b5326', '#e8c98a'] },
+  { name: 'night', groundY: .5, treat: 'star', icon: '⭐', glow: true, float: 0,
+    rock: ['#8f7bff', '#4b37b8'], dirt: '#3a2370', hole: ['#0c0520', '#5a3aa0'] },
+];
+const PALETTES = [
+  { a: '#5ccf3a', b: '#ffd23f', c: '#ff7eb6', out: '#2b6a1e' },
+  { a: '#2ec4ff', b: '#ffffff', c: '#ffcf4a', out: '#0b3d66' },
+  { a: '#ff4fd8', b: '#7a5cff', c: '#3dfcff', out: '#4a0b5a' },
+  { a: '#ff8a3d', b: '#fff1c1', c: '#ff4f6d', out: '#7a3410' },
+  { a: '#a66bff', b: '#ffe45c', c: '#5ce1e6', out: '#3d1f7a' },
+  { a: '#ff5f7e', b: '#ffd6e0', c: '#ffd23f', out: '#7a1f35' },
+];
+let world = 0, time = 0, fade = 0, hint = true;
+const WD = () => WORLDS[world];
+const gTop = () => H * WD().groundY;
+function bounds() { return { x0: 30 * S, x1: W - 30 * S, y0: gTop() + 22 * S, y1: Math.max(gTop() + 80 * S, H - 108) }; }
+
+/* ---------------- entities ---------------- */
+const snakes = [], props = [], treats = [], parts = [];
+let decor = {};
+const MAX_SNAKES = 10, MAX_PROPS = 16, MAX_TREATS = 10, MAX_LEN = 60;
+let SNID = 0;
+let nextPaint = 0;
+
+function makeSnake(x, y, o = {}) {
+  const s = {
+    id: SNID, pal: o.pal || PALETTES[SNID % PALETTES.length], pattern: o.pattern != null ? o.pattern : (SNID % 4),
+    size: o.size || rnd(.8, 1.08), len: o.len || Math.round(rnd(14, 20)),
+    baby: !!o.baby, mom: o.mom || null, hat: o.hat || 'none', eyes: o.eyes || 'normal', preview: !!o.preview,
+    x, y, z: 0, vz: 0, lift: o.lift || 0, liftV: 0, held: false, squash: 0,
+    ang: o.ang != null ? o.ang : rnd(0, TAU), phase: rnd(0, TAU), speed: 0, pace: rnd(85, 135), wiggle: rnd(.45, .7),
+    trail: [], segs: [], blink: 0, nextBlink: rnd(1, 4), tongue: 0, nextTongue: rnd(1, 4),
+    giggle: 0, chomp: 0, eaten: 0, bulges: [], paint: null,
+    wander: null, wanderT: 0, ignoreFood: 0, toHole: null, tunnel: null, holeCD: rnd(4, 9),
+    rear: 0, rearT: rnd(4, 9), climb: 0, look: { x, y },
+  };
+  SNID++;
+  const sp = baseR * s.size * .6;
+  for (let i = 0; i <= s.len * 2 + 4; i++) s.trail.push({ x: x - Math.cos(s.ang) * i * sp / 2, y: y - Math.sin(s.ang) * i * sp / 2, z: 0 });
+  sampleSegs(s);
+  return s;
+}
+function addSnake(x, y, lift, o = {}) {
+  if (snakes.length >= MAX_SNAKES) { const old = snakes.shift(); poof(old.x, old.y - old.z); }
+  const s = makeSnake(x, y, Object.assign({},o,{lift}));
+  // Starter and tray snakes share a paint cycle independent of studio and hatch IDs.
+  if (paintStudy && o.baby) {
+    s.skin=(o.mom && o.mom.skin) || watercolorSkins[s.id%watercolorSkins.length];
+    if(o.mom && o.mom.customPaint) useStudioPaint(s);
+  } else if (paintStudy && !o.pal) {
+    s.skin=watercolorSkins[nextPaint];
+    s.pal=PALETTES[nextPaint];
+    nextPaint=(nextPaint+1)%watercolorSkins.length;
+  } else if(paintStudy) useStudioPaint(s);
+  setSnakeIcon();
+  snakes.push(s);
+  return s;
+}
+function makeProp(kind, x, y, z = 0) {
+  const p = { kind, x, y, z, vz: 0, held: false, wob: 0, age: 0, landed: z <= 0 };
+  if (kind === 'rock') { p.r = rnd(26, 40) * S; p.h = p.r * rnd(1.1, 1.5); p.seed = rnd(0, 10); }
+  if (kind === 'log') { p.r = rnd(13, 17) * S; p.len = rnd(100, 150) * S; p.ang = rnd(-.6, .6) + (Math.random() < .3 ? Math.PI / 2 : 0); }
+  if (kind === 'hole') { p.r = 30 * S; }
+  if (kind === 'egg') { p.r = 17 * S; p.h = 44 * S; p.hatchT = rnd(7, 11); p.nextWob = 1; p.pal = pick(PALETTES); p.pattern = Math.floor(rnd(0, 4)); p.eyes = 'normal'; }
+  return p;
+}
+function addProp(kind, x, y, z) {
+  if (props.length >= MAX_PROPS) props.shift();
+  const p = makeProp(kind, x, y, z); props.push(p); return p;
+}
+function addTreat(x, y, z, kind) {
+  if (treats.length >= MAX_TREATS) treats.shift();
+  const t = { x, y, z, vz: 0, kind: kind || WD().treat, age: 0, held: false, rot: rnd(-.4, .4) };
+  treats.push(t); return t;
+}
+
+/* ---------------- terrain height (z) ---------------- */
+function segDist(px, py, ax, ay, bx, by) {
+  const vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy || 1;
+  const t = clamp(((px - ax) * vx + (py - ay) * vy) / l2, 0, 1);
+  return Math.hypot(px - ax - vx * t, py - ay - vy * t);
+}
+function logEnds(p) { const c = Math.cos(p.ang) * p.len / 2, s = Math.sin(p.ang) * p.len / 2; return [p.x - c, p.y - s, p.x + c, p.y + s]; }
+// Height of logs (cylinders lying on the ground) under a point
+function logHeight(x, y) {
+  let h = 0;
+  for (const p of props) {
+    if (p.kind !== 'log' || p.held || p.z > 4) continue;
+    let [ax, ay, bx, by] = logEnds(p), k = 1;
+    if (pieces.log) { // painted log: match the art, which is drawn shorter and (for long logs) taller than the cylinder
+      const f = Math.max(0, p.len * .48 - p.r) / (p.len / 2);
+      ax = p.x + (ax - p.x) * f; ay = p.y + (ay - p.y) * f; bx = p.x + (bx - p.x) * f; by = p.y + (by - p.y) * f;
+      k = Math.max(1, (p.r * .7 + p.len * .15) / (2 * p.r));
+    }
+    const d = segDist(x, y, ax, ay, bx, by);
+    if (d < p.r * 1.15) h = Math.max(h, k * (p.r + Math.sqrt(Math.max(0, p.r * p.r - Math.min(d, p.r) ** 2))));
+  }
+  return h;
+}
+// Height of other snakes' bodies under a point (so snakes climb over each other)
+function snakeHeight(x, y, self) {
+  let h = 0;
+  for (const o of snakes) {
+    if (o === self || o.held || o.lift > 5) continue;
+    for (let j = 2; j < o.segs.length; j += 2) {
+      const g = o.segs[j]; if (g.z < 0 || g.z > baseR * .8 + WD().float * S + 2) continue; // no towers: only climb snakes on the ground
+      const r = segR(o, j);
+      if (Math.abs(g.x - x) < r && Math.abs(g.y - y) < r && Math.hypot(g.x - x, g.y - y) < r * .9) h = Math.max(h, g.z + r * 1.5);
+    }
+  }
+  return h;
+}
+
+/* ---------------- snake engine ---------------- */
+function segR(s, j) {
+  const n = s.segs.length || s.len, t = j / Math.max(1, n - 1);
+  let r = baseR * s.size * (1 - .66 * Math.pow(t, 1.5)), boost = 0;
+  for (const b of s.bulges) boost += .55 * Math.max(0, 1 - Math.abs(j - b) / 2.5);
+  const p = s.paint;
+  if (p) { const dd = Math.abs(Math.abs(j - p.i) - p.t * 32); boost += .45 * Math.max(0, 1 - dd / 3) * Math.max(0, 1 - p.t / 2); }
+  return r * (1 + boost);
+}
+// Body = points spaced along the head's recorded 3D trail
+function sampleSegs(s) {
+  const sp = baseR * s.size * .6, tr = s.trail, out = s.segs; out.length = 0;
+  out.push({ x: s.x, y: s.y, z: s.z });
+  let prev = out[0], acc = 0, k = 0;
+  for (let j = 1; j < s.len; j++) {
+    const need = j * sp; let placed = false;
+    while (k < tr.length) {
+      const q = tr[k], d = Math.hypot(q.x - prev.x, q.y - prev.y);
+      if (acc + d >= need && d > 0) { const f = (need - acc) / d; out.push({ x: prev.x + (q.x - prev.x) * f, y: prev.y + (q.y - prev.y) * f, z: prev.z + (q.z - prev.z) * f }); placed = true; break; }
+      acc += d; prev = q; k++;
+    }
+    if (!placed) { const q = tr[tr.length - 1] || prev; out.push({ x: q.x, y: q.y, z: q.z }); }
+  }
+  if (tr.length > k + 4) tr.length = k + 4;
+  // a log dropped onto a body lifts that part of it
+  if (!s.preview) for (let j = 1; j < out.length; j++) if (out[j].z > -2) out[j].z = Math.max(out[j].z, logHeight(out[j].x, out[j].y) + WD().float * S);
+}
+function moveSnake(s, dx, dy) {
+  s.x += dx; s.y += dy;
+  for (const t of s.trail) { t.x += dx; t.y += dy; }
+  for (const g of s.segs) { g.x += dx; g.y += dy; }
+}
+function turnSnake(s, bonk) {
+  if (s.tunnel) { // tapped the dirt bump → pop up right here
+    s.tunnel = { x: s.x, y: s.y, hole: false }; return;
+  }
+  const a = s.ang + (Math.random() < .5 ? -1 : 1) * rnd(1.9, 2.8), B = bounds();
+  s.ang = a; s.speed *= .3;
+  s.wander = { x: clamp(s.x + Math.cos(a) * 260 * S, B.x0, B.x1), y: clamp(s.y + Math.sin(a) * 260 * S, B.y0, B.y1) };
+  s.wanderT = rnd(3, 5); s.toHole = null; s.ignoreFood = 1.3;
+  s.vz = (bonk ? 300 : 460) * S; s.giggle = .9; s.tongue = 1;
+  if (bonk) SFX.squeak(); else { SFX.boing(); emote('whee', s, .3); }
+  burst(s.x, s.y - s.z - baseR, 7, { c: ['#fff', s.pal.b, s.pal.c], shape: 'star', size: 7, g: 0, life: .7 });
+}
+
+// Approach from outside the turn circle. Commit to one short run-out so
+// the steering direction doesn't flip while crossing behind the berry.
+function foodApproach(s, f, R, B, dt) {
+  const x=f.x-s.x, y=f.y-s.y, d=Math.hypot(x,y);
+  const ux=Math.cos(s.ang), uy=Math.sin(s.ang);
+  const radius=Math.max(s.speed,s.pace*1.6*S)/4.5;
+  if(s.pursuit!==f){s.pursuit=f;s.detour=null;s.bestGap=d;s.stalled=0;s.returnTime=0}
+  s.returnTime-=dt;
+  if(d<s.bestGap-R*.2){s.bestGap=d;s.stalled=0}else s.stalled+=dt;
+  if(s.detour){
+    const w=s.detour;
+    w.time-=dt;
+    if(w.time>0 && Math.hypot(w.x-s.x,w.y-s.y)>R && d<radius*2.4+R)return w;
+    s.detour=null;s.returnTime=1.1;s.stalled=0;s.bestGap=d;
+  }
+  const inside=d*d<2*radius*Math.abs(x*uy-y*ux);
+  if(s.returnTime<=0 && d>1.8*R && (inside || (d<2*radius && x*ux+y*uy<0) || s.stalled>.95)){
+    let best=-Infinity;
+    for(const a of [0,.75,-.75,1.5,-1.5,2.3,-2.3,Math.PI]){
+      const run=radius*1.65+R, t=s.ang+a;
+      const wx=clamp(s.x+run*Math.cos(t),B.x0,B.x1), wy=clamp(s.y+run*Math.sin(t),B.y0,B.y1);
+      const gap=Math.hypot(wx-f.x,wy-f.y);
+      if(gap<d+R*.45 || props.some(p=>OBST[p.kind]&&!p.held&&p.z<=R&&Math.hypot(wx-p.x,wy-p.y)<p.r+R))continue;
+      const score=gap-Math.abs(a)*radius*.6;
+      if(score>best){best=score;s.detour={x:wx,y:wy,time:.72}}
+    }
+    if(s.detour)return s.detour;
+  }
+  return f;
+}
+function updateSnake(s, dt) {
+  const R = baseR * s.size, B = bounds(), fl = WD().float * S;
+  // being dropped / carried
+  if (s.held || s.sleep) s.faceTwist = 0;
+  if (s.held) { s.lift += (70 * S - s.lift) * Math.min(1, dt * 10); s.phase += dt * 8; sampleSegs(s); tickFace(s, dt); return; }
+  if (s.sleep) { sleepSnake(s, dt); return; }
+  if (s.lift > 0 || s.liftV !== 0) {
+    s.liftV -= GRAV() * dt; s.lift += s.liftV * dt;
+    if (s.lift <= 0) {
+      s.lift = 0;
+      if (s.liftV < -260 * S) { s.liftV *= -.32; SFX.thud(); dust(s.x, s.y, 8); s.squash = 1; } else { s.liftV = 0; s.squash = 1; }
+    }
+  }
+  const airborne = s.lift > 0;
+
+  // ---- choose a target ----
+  let tgt, spd = s.pace * S, turnK = 3.2, food = null;
+  s.ignoreFood = Math.max(0, s.ignoreFood - dt);
+  s.holeCD -= dt;
+  if (s.tunnel) { tgt = s.tunnel; spd = s.pace * 1.5 * S; turnK = 4; }
+  else {
+    if (!s.ignoreFood) { let nd = (LEVEL ? (LEVEL.foodRange || 3000) : 440) * S; for (const f of treats) { if (f.held || f.to || f.z - (f.floor || 0) > 40 * S || !canReach(s, f)) continue; const d = Math.hypot(f.x - s.x, f.y - s.y); if (d < nd) { nd = d; food = f; } }
+      // a lazy snake only goes for berries close by; if the only ones it can reach are further off and it has waited a while, it goes anyway
+      if (LEVEL && !food) { let far = null, fd = 1e9; for (const f of treats) { if (f.held || f.to || f.z - (f.floor || 0) > 40 * S || !canReach(s, f)) continue; const d = Math.hypot(f.x - s.x, f.y - s.y); if (d < fd) { fd = d; far = f; } }
+        s.hungryT = far ? (s.hungryT || 0) + dt : 0; if (far && s.hungryT > 5) food = far; } else s.hungryT = 0; }
+    let spark = null, sd = 320 * S;
+    for (const a of pointers.values()) if (!LEVEL && a.type === 'empty' && a.moved) { const d = Math.hypot(a.x - s.x, a.y - s.y); if (d < sd) { sd = d; spark = a; } }
+    if (spark) { tgt = spark; spd = s.pace * 2.7 * S; turnK = 5.5; s.toHole = null; }
+    else if (food) { tgt = food; spd = s.pace * 2.1 * S; turnK = 4.5; s.toHole = null; }
+    else {
+      if (LEVEL && LEVEL.brain) { const b = LEVEL.brain(s, dt); if (b) { tgt = b; spd = s.pace * (b.spd || 1) * S; turnK = b.turnK || 3.2; } }
+      let mom = null;
+      if (s.baby) {
+        if (s.mom && snakes.includes(s.mom) && !s.mom.tunnel && !s.mom.held) mom = s.mom;
+        else { let md = 1e9; for (const o of snakes) { if (o.baby || o.tunnel || o.held) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < md) { md = d; mom = o; } } s.mom = mom; }
+      }
+      if (s.toHole && !props.includes(s.toHole)) s.toHole = null;
+      if (mom) { const t = mom.segs[mom.segs.length - 1]; tgt = { x: t.x, y: t.y, follow: true }; spd = s.pace * 2 * S; turnK = 5; }
+      else if (!s.baby && !s.toHole && s.holeCD < 0 && Math.random() < dt * .3) { const hs = props.filter(p => p.kind === 'hole' && !p.held); if (hs.length) s.toHole = pick(hs); }
+      if (tgt) {}
+      else if (s.toHole) { tgt = s.toHole; spd = s.pace * 1.4 * S; }
+      else {
+        s.wanderT -= dt;
+        if (!s.wander || s.wanderT < 0 || Math.hypot(s.wander.x - s.x, s.wander.y - s.y) < 40 * S) {
+          s.wander = { x: rnd(B.x0 + 40 * S, B.x1 - 40 * S), y: rnd(B.y0 + 20 * S, B.y1 - 10 * S) }; s.wanderT = rnd(3, 7);
+        }
+        tgt = s.wander;
+      }
+    }
+  }
+  if (food && tgt === food && ls.stream && !s.tunnel) { const v = viaBridge(s, food, R); if (v) { tgt = v; spd = s.pace * (v.on ? 1.1 : 1.6) * S; turnK = 6; } }
+  else if (!food) s.crossing = 0;
+  if (food && !s.tunnel) { const u = unstick(s, food, tgt, R, B, dt); if (u) { tgt = u; turnK = 5; } } else s.chase = null;
+  if(food && tgt===food) tgt=foodApproach(s,food,R,B,dt);
+  else {s.detour=null;s.pursuit=null}
+  s.look = food || tgt;
+
+  // ---- steering: seek target + avoid rocks, walls, other heads ----
+  const dx = tgt.x - s.x, dy = tgt.y - s.y, dist = Math.hypot(dx, dy) || 1;
+  let vx = dx / dist, vy = dy / dist;
+  const dirx = Math.cos(s.ang), diry = Math.sin(s.ang), px = -diry, py = dirx;
+  if (!s.tunnel) {
+    for (const p of props) {
+      if (!OBST[p.kind] || p.held || p.z > R) continue;
+      const rx = p.x - s.x, ry = p.y - s.y, ahead = rx * dirx + ry * diry, lat = rx * px + ry * py, look = p.r + R * 5;
+      if (ahead > -p.r * .5 && ahead < look && Math.abs(lat) < p.r + R * 1.4) {
+        const k = (p.kind==="bush" && food && tgt===food && Math.hypot(food.x-p.x,food.y-p.y)<p.r+R*3 ? .35 : 2.6) * (1 - Math.max(0, ahead) / look), side = lat > 0 ? -1 : 1;
+        vx += px * side * k; vy += py * side * k;
+      }
+    }
+    for (const o of snakes) {
+      if (o === s || o.tunnel || o.held) continue;
+      const ox = s.x - o.x, oy = s.y - o.y, d = Math.hypot(ox, oy);
+      if (d < R * 3.5 && d > 0) { const k = 2 * (1 - d / (R * 3.5)); vx += ox / d * k; vy += oy / d * k; }
+      // steer around other bodies like soft obstacles (still climbs over if it can't)
+      for (let j = 3; j < o.segs.length; j += 3) {
+        const g = o.segs[j], rx = g.x - s.x, ry = g.y - s.y, ahead = rx * dirx + ry * diry, lat = rx * px + ry * py, rr = segR(o, j);
+        if (ahead > 0 && ahead < R * 4 && Math.abs(lat) < rr + R) { const k = 1.1 * (1 - ahead / (R * 4)), side = lat > 0 ? -1 : 1; vx += px * side * k; vy += py * side * k; }
+      }
+    }
+  }
+  const m = food && tgt===food ? R*1.4 : 70*S;
+  if (s.x < B.x0 + m) vx += 2 * (1 - (s.x - B.x0) / m); if (s.x > B.x1 - m) vx -= 2 * (1 - (B.x1 - s.x) / m);
+  if (s.y < B.y0 + m) vy += 2 * (1 - (s.y - B.y0) / m); if (s.y > B.y1 - m) vy -= 2 * (1 - (B.y1 - s.y) / m);
+  // turn harder when close so it doesn't orbit its target
+  const turn = turnK * (1 + clamp(60 * S / dist, 0, 3)) * dt, err = angDiff(Math.atan2(vy, vx), s.ang);
+  // no folding in half: at walking speed the nose turns on a curve at least as wide as the body, so it bends instead of kinking
+  const bendMax = s.tunnel ? turn : Math.min(turn, dt * Math.max(2.2, s.speed / (R * (food || turnK >= 5 ? .75 : 1.05))));
+  s.ang += clamp(err, -bendMax, bendMax);
+  if (s.march) s.marchAng = s.ang;
+
+  // ---- move (slither = sideways wiggle on top of heading) ----
+  let v = airborne ? 0 : spd;
+  v *= clamp(Math.cos(err) * .5 + .5, .3, 1); // slow down to make sharp turns
+  if (tgt === s.wander || tgt === food) v *= clamp(dist / (40 * S), .25, 1);
+  if (tgt.follow) v *= clamp((dist - R * 2.5) / (50 * S), 0, 1);
+  s.speed += (v - s.speed) * Math.min(1, dt * 4);
+  const step = s.speed * dt;
+  // Motion pass 2026-12-16: a shorter wave (about one and a half S-bends along the body, not one
+  // stiff C) with a little less sideways sweep, eased in and out so berries and the bridge never kink it.
+  s.phase += step / (R * 1.6);
+  let wk = Math.min(1, s.speed / (80 * S)) * (1 - .6 * Math.min(1, Math.abs(err) / 1.2)); // a hard turn is one smooth curve, not curve plus wiggle
+  if(food && tgt===food && dist<R*4)wk*=.28;
+  if (s.wp === 1 || (ls.stream && onBridge(s.x, s.y))) wk *= .12; // walk the bridge carefully
+  s.wigK = s.wigK == null ? wk : s.wigK + (wk - s.wigK) * Math.min(1, dt * (wk < s.wigK ? 12 : 4));
+  const wig = Math.sin(s.phase) * s.wiggle * 1.25 * s.wigK;
+  s.faceTwist = wig * .7; // the face looks where it is going; the body does the swinging
+  const ox0 = s.x, fwd = step * (1 + .06 * s.wigK); // same ground covered as the old, wider wave
+  s.x = clamp(s.x + Math.cos(s.ang + wig) * fwd, B.x0, B.x1);
+  s.y = clamp(s.y + Math.sin(s.ang + wig) * fwd, B.y0, B.y1);
+  if (!s.tunnel) for (const p of props) {
+    if (!OBST[p.kind] || p.held || p.z > R) continue;
+    const ox = s.x - p.x, oy = s.y - p.y, d = Math.hypot(ox, oy) || 1, min = p.r + R * .8;
+    if (d < min) { s.x = p.x + ox / d * min; s.y = p.y + oy / d * min; }
+  }
+
+  // ---- water: only crossable on a log bridge ----
+  if (ls.stream && !s.tunnel) {
+    const st = ls.stream, inW = x => x > st.x0 - R * .5 && x < st.x1 + R * .5;
+    if (inW(s.x) && !onBridge(s.x, s.y)) {
+      s.x = inW(ox0) ? (ox0 < (st.x0 + st.x1) / 2 ? st.x0 - R * .5 : st.x1 + R * .5) : ox0;
+      if (s.march) s.ang = s.marchAng = Math.PI - s.ang;
+    }
+  }
+
+  // ---- holes & tunnels ----
+  if (s.toHole && Math.hypot(s.toHole.x - s.x, s.toHole.y - s.y) < s.toHole.r * .7) {
+    const others = props.filter(p => p.kind === 'hole' && p !== s.toHole && !p.held);
+    if (others.length) { const h = pick(others); s.tunnel = { x: h.x, y: h.y, hole: true }; }
+    else { const a = rnd(0, TAU); s.tunnel = { x: clamp(s.x + Math.cos(a) * 260 * S, B.x0, B.x1), y: clamp(s.y + Math.sin(a) * 200 * S, B.y0, B.y1), hole: false }; }
+    s.toHole = null; SFX.dive();
+  }
+  if (s.tunnel && Math.hypot(s.tunnel.x - s.x, s.tunnel.y - s.y) < 16 * S) {
+    if (!s.tunnel.hole) { dust(s.x, s.y, 14); s.vz = 520 * S; } else s.vz = 320 * S;
+    s.tunnel = null; s.holeCD = rnd(8, 15); SFX.popout(); s.giggle = .6;
+  }
+  if (s.tunnel && Math.random() < dt * 8) parts.push({ x: s.x + rnd(-8, 8) * S, y: s.y, vx: rnd(-30, 30) * S, vy: -rnd(40, 90) * S, g: 300 * S, life: 0, max: .5, c: WD().dirt, size: 4 * S, shape: 'dot', rot: 0, vr: 0 });
+
+  // ---- height: climb logs / other snakes, rear up, hop, dive ----
+  const ground = s.tunnel ? -R * 2.6 : logHeight(s.x, s.y) + snakeHeight(s.x, s.y, s) + fl + Math.sin(time * 1.6 + s.id) * (fl ? 6 * S : 0);
+  s.climb = ground - fl > 3 * S ? 1 : 0;
+  s.rearT -= dt;
+  if (s.rearT < 0 && !s.tunnel && !food) { s.rear = 1; if (s.rearT < -1.3) { s.rear = 0; s.rearT = rnd(5, 11); } }
+  else if (s.rearT >= 0) s.rear = 0;
+  const target = ground + s.rear * R * 1.4;
+  if (s.tunnel) { s.z += (target - s.z) * Math.min(1, dt * 6); s.vz = 0; }
+  else {
+    s.vz -= GRAV() * dt; s.z += s.vz * dt;
+    if (s.z < target) {
+      // resting/landing snaps to the ground; bigger gaps (climbing, popping out of a tunnel) ease up
+      s.z = (s.vz <= 0 && target - s.z < 12 * S) ? target : s.z + (target - s.z) * Math.min(1, dt * 12);
+      if (s.vz < 0) { if (s.vz < -300 * S) s.squash = .6; s.vz = 0; }
+    }
+  }
+
+  // ---- record trail & lay out body ----
+  const t0 = s.trail[0], sp = R * .6;
+  if (!t0 || Math.hypot(s.x - t0.x, s.y - t0.y) >= sp * .5) s.trail.unshift({ x: s.x, y: s.y, z: s.z });
+  else t0.z = Math.max(t0.z, s.z * .5 + t0.z * .5);
+  sampleSegs(s);
+  restWag(s, R, dt);
+
+  // ---- eat ----
+  s.biteReach=0;
+  for (let i = treats.length - 1; i >= 0; i--) {
+    const f = treats[i];
+    if (f.held || s.tunnel) continue;
+    const distance=Math.hypot(f.x-s.x,f.y-s.y);
+    if(Math.abs(f.z-s.z)>=R*2.5)continue;
+    if(s.skin)s.biteReach=Math.max(s.biteReach,clamp((2.8-distance/R),0,1));
+    if (distance < R * 1.8) {
+      treats.splice(i, 1); s.chomp = 1; s.eaten++; SFX.gulp(); emote('yum', s, .35);
+      if (LEVEL) { ls.eaten++; if(LEVEL.id===1 && !ls.won && ls.eaten<=3) countBerry(); if (s.leash) s.leash = { x: f.x, y: f.y }; }
+      const col = f.kind === 'berry' ? ['#ff3b5c', '#ff8a9e'] : f.kind === 'pearl' ? ['#fff', '#ffd6ec'] : ['#ffe45c', '#fff6b0'];
+      burst(f.x, f.y - f.z, 10, { c: col, size: 5, g: 200, life: .8 });
+      s.bulges.push(0); s.len = Math.min(MAX_LEN, s.len + 2);
+      if (s.baby) {
+        s.size = Math.min(.95, s.size + .06);
+        if (s.size >= .8) { s.baby = false; s.mom = null; s.giggle = 1.6; setTimeout(SFX.party, 250); burst(s.x, s.y - s.z, 20, { c: ['#ffd23f', '#fff', s.pal.a], shape: 'star', size: 9, up: -200, g: 200, life: 1.4 }); }
+      } else if (!LEVEL && s.eaten % 4 === 0) {
+        const tail = s.segs[s.segs.length - 1];
+        if (props.filter(p => p.kind === 'egg').length < 4) {
+          const e = addProp('egg', tail.x, tail.y, 30 * S); e.pal = s.pal; e.pattern = s.pattern; e.eyes = s.eyes; e.mom = s; SFX.pop();
+        }
+        s.giggle = 1.6; setTimeout(SFX.party, 250); emote('happy', s, .8);
+        s.paint = { i: 0, t: 0, from: s.pattern }; s.pattern = (s.pattern + 1) % 4;
+        burst(s.x, s.y - s.z, 28, { c: ['#ff5fa2', '#ffd23f', '#4ab8ff', '#5ccf3a', '#a66bff'], shape: 'confetti', size: 8, up: -260, g: 380, min: 120, max: 380, life: 1.8 });
+      }
+    }
+  }
+  for (let i = s.bulges.length - 1; i >= 0; i--) { s.bulges[i] += 18 * dt; if (s.bulges[i] > s.len) s.bulges.splice(i, 1); }
+  if (s.paint) { s.paint.t += dt; if (s.paint.t > 2.4) s.paint = null; }
+  tickFace(s, dt);
+}
+// A snake that stops is never a statue: the tail end sways slowly and the head stays put.
+// Applied to the laid-out body only (rebuilt from the trail every frame), so worn bows and riders follow it.
+function restWag(s, R, dt) {
+  const rest = 1 - Math.min(1, s.speed / (45 * S));
+  s.restK = (s.restK || 0) + (rest - (s.restK || 0)) * Math.min(1, dt * 2.5);
+  const G = s.segs, n = G.length; if (s.restK < .02 || n < 5) return;
+  for (let j = 2; j < n; j++) {
+    const a = G[j - 1], b = G[Math.min(n - 1, j + 1)], g = G[j], l = Math.hypot(b.x - a.x, b.y - a.y) || 1, t = j / (n - 1);
+    const off = s.restK * R * .5 * t * t * Math.sin(time * 2.1 + s.id * 1.7 - t * 3.2);
+    g.x += (a.y - b.y) / l * off; g.y -= (a.x - b.x) / l * off;
+  }
+}
+function tickFace(s, dt) {
+  s.chomp = Math.max(0, s.chomp - dt * 3);
+  Mouth.tick(s, dt); // lipsync.js: s.talk and its shape follow the voice
+  s.giggle = Math.max(0, s.giggle - dt);
+  s.squash = Math.max(0, s.squash - dt * 3);
+  s.nextBlink -= dt; if (s.nextBlink < 0) { s.blink = .15; s.nextBlink = rnd(2, 5); }
+  s.blink = Math.max(0, s.blink - dt);
+  s.nextTongue -= dt; if (s.nextTongue < 0) { s.tongue = 1; s.nextTongue = rnd(1.5, 4); if (Math.random() < .3) SFX.hiss(); }
+  s.tongue = Math.max(0, s.tongue - dt * 2.2);
+}
+
+/* ---------------- falling things ---------------- */
+function fall(o, dt, onLand) {
+  if (o.held) { o.z += (60 * S - o.z) * Math.min(1, dt * 10); o.vz = 0; return; }
+  if (o.z <= 0 && o.vz === 0) return;
+  o.vz -= GRAV() * dt; o.z += o.vz * dt;
+  if (o.z <= 0) {
+    o.z = 0;
+    if (o.vz < -260 * S) { const hard = o.vz < -700 * S; o.vz *= -.3; onLand && onLand(hard); } else o.vz = 0;
+  }
+}
+
+/* ---------------- particles ---------------- */
+function burst(x, y, n, o) {
+  for (let i = 0; i < n; i++) {
+    const a = rnd(0, TAU), sp = rnd(o.min || 60, o.max || 220) * S;
+    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp + (o.up || 0) * S, g: (o.g != null ? o.g : 300) * S,
+      life: 0, max: rnd(.5, 1) * (o.life || 1), c: Array.isArray(o.c) ? o.c[i % o.c.length] : o.c,
+      size: rnd(.6, 1.2) * (o.size || 6) * S, shape: o.shape || 'dot', petal:o.petal, variant:i%2, rot: rnd(0, TAU), vr: rnd(-6, 6) });
+  }
+}
+const dust = (x, y, n) => burst(x, y, n, { c: [WD().dirt, '#fff8'], size: 5, up: -60, g: 120, min: 40, max: 140, life: .6 });
+const poof = (x, y) => burst(x, y, 16, { c: ['#fff', '#ffffffaa'], size: 9, g: -30, min: 40, max: 160, life: .7 });
+
+/* ---------------- decor (per world) ---------------- */
+function layoutDecor() {
+  const gt = gTop();
+  decor = { flowers: [], clouds: [], tufts: [], shells: [], weeds: [], bubbles: [], mush: [], stars: [], sky: [], flies: [], bubbleT: 0 };
+  if (world === 0) {
+    const cols = ['#ff5fa2', '#ffb000', '#a66bff', '#ff6b4a', '#4ab8ff'], n = Math.max(4, Math.round(W / 170));
+    for (let i = 0; i < n; i++) decor.flowers.push({ x: W * (i + .5) / n + rnd(-25, 25) * S, y: rnd(gt + 40 * S, H - 140), c: cols[i % 5], bloom: 0, spin: rnd(0, TAU), k: i });
+    for (let i = 0; i < 4; i++) decor.clouds.push({ x: rnd(0, W), y: rnd(70 * S, gt - 50 * S), s: rnd(.7, 1.2) * S, v: rnd(8, 18), puff: 0 });
+    for (let i = 0; i < 50; i++) decor.tufts.push({ x: rnd(0, W), y: rnd(gt + 14 * S, H) });
+    if (MODE === 'level') decor.flowers.length = 0; // keep level scenes clear
+  } else if (world === 1) {
+    const n = Math.max(3, Math.round(W / 300));
+    for (let i = 0; i < n; i++) decor.shells.push({ x: W * (i + .5) / n + rnd(-40, 40) * S, y: H - 34 * S, open: 0, c: ['#ff9ec7', '#ffc48a', '#c9a6ff'][i % 3] });
+    for (let i = 0; i < Math.round(W / 80); i++) decor.weeds.push({ x: rnd(0, W), h: rnd(90, 220) * S, ph: rnd(0, TAU), c: ['#2fbf71', '#1e9e5a', '#6ad66a'][i % 3] });
+  } else {
+    for (let i = 0; i < 70; i++) decor.sky.push({ x: rnd(0, W), y: rnd(0, gt), r: rnd(.8, 2.2) * S, ph: rnd(0, TAU) });
+    const ns = Math.max(4, Math.round(W / 220));
+    for (let i = 0; i < ns; i++) decor.stars.push({ x: W * (i + .5) / ns + rnd(-30, 30) * S, y: rnd(80 * S, gt - 60 * S), ph: rnd(0, TAU), gone: 0 });
+    for (let i = 0; i < 14; i++) decor.flies.push({ x: rnd(0, W), y: rnd(gt - 80 * S, H), a: rnd(0, TAU), ph: rnd(0, TAU) });
+  }
+}
+function setWorld(w) {
+  if (w === world) return;
+  world = w; fade = 1; treats.length = 0;
+  layoutDecor();
+  const B = bounds();
+  for (const s of snakes) { s.tunnel = null; s.toHole = null; if (s.y < B.y0) moveSnake(s, 0, B.y0 + 40 * S - s.y); }
+  for (const p of props) p.y = clamp(p.y, B.y0, B.y1);
+  document.querySelectorAll('.worlds .btn').forEach(b => b.classList.toggle('on', +b.dataset.w === w));
+  trayArt(WD().treat);
+  SFX.note(w * 2 + 3);
+}
+
+/* ---------------- input ---------------- */
+// Each finger is its own action, so two people can play at once.
+const pointers = new Map();
+function snakeAt(x, y) {
+  const order = drawOrderSnakes().reverse();
+  for (const s of order) {
+    for (let j = 0; j < s.segs.length; j++) {
+      const g = s.segs[j], r = segR(s, j);
+      if (g.z < -r * .5) { if (Math.hypot(x - g.x, y - g.y) < r + 10 * S) return s; continue; }
+      if (Math.hypot(x - g.x, y - (g.y - g.z - s.lift)) < r * (j ? 1.3 : 1.8) + 8 * S) return s;
+    }
+  }
+  return null;
+}
+function propAt(x, y) {
+  const list = [...treats.map(t => ({ o: t, t: 'treat' })), ...props.map(p => ({ o: p, t: p.kind }))].sort((a, b) => b.o.y - a.o.y);
+  for (const { o, t } of list) {
+    if (t === 'treat' && Math.hypot(x - o.x, y - (o.y - o.z)) < 28 * S) return o;
+    if (t === 'rock' && Math.hypot(x - o.x, y - (o.y - o.z - o.h * .45)) < o.r * 1.15) return o;
+    if (t === 'log') { const [ax, ay, bx, by] = logEnds(o), off = o.z + o.r * .6; if (segDist(x, y + off, ax, ay, bx, by) < o.r * 1.5) return o; }
+    if (t === 'bush' && Math.hypot(x - o.x, y - (o.y - (pieces.bush ? 58 : 30) * S)) < (pieces.bush ? 74 : 58) * S) return o; // the painted bush is taller
+    if (t === 'egg' && Math.hypot(x - o.x, y - (o.y - o.z - o.h * .5)) < 30 * S) return o;
+    if (t === 'hole' && Math.hypot((x - o.x) / 1, (y - (o.y - o.z)) / .6) < o.r * 1.1) return o;
+  }
+  return null;
+}
+function decorTap(x, y) {
+  if (world === 0) {
+    for (const f of decor.flowers) if (Math.hypot(x - f.x, y - f.y) < 32 * S) { f.bloom = 1; SFX.note(f.k + 2); burst(f.x, f.y, 9, { c: f.c, shape: 'petal', petal:flowerArt[f.k%5], size: 11, up: -120, g: 160, life: 1.3 }); return true; }
+    for (const c of decor.clouds) if (Math.abs(x - c.x) < 70 * c.s && Math.abs(y - c.y) < 35 * c.s) {
+      c.puff = 1; SFX.rain();
+      for (let i = 0; i < 14; i++) parts.push({ x: c.x + rnd(-50, 50) * c.s, y: c.y + 20 * c.s, vx: 0, vy: rnd(150, 260) * S, g: 500 * S, life: 0, max: rnd(.6, 1.1), c: '#4ab8ff', size: 4 * S, shape: 'drop', rot: 0, vr: 0 });
+      return true;
+    }
+  } else if (world === 1) {
+    for (let i = decor.bubbles.length - 1; i >= 0; i--) { const b = decor.bubbles[i];
+      if (Math.hypot(x - b.x, y - b.y) < b.r + 14 * S) { decor.bubbles.splice(i, 1); SFX.pop(); burst(b.x, b.y, 8, { c: '#dff9ff', size: 3, g: 0, life: .5 }); return true; } }
+    for (const s of decor.shells) if (Math.hypot(x - s.x, y - (s.y - 12 * S)) < 42 * S) {
+      if (s.open < .2) { s.open = 1; SFX.note(7); const t = addTreat(s.x, s.y - 30 * S, 0, 'pearl'); t.vz = 520 * S; t.y = clamp(s.y - rnd(60, 160) * S, bounds().y0, bounds().y1); t.z = s.y - t.y; }
+      return true;
+    }
+  } else {
+    for (const s of decor.stars) if (!s.gone && Math.hypot(x - s.x, y - s.y) < 34 * S) {
+      s.gone = 6; SFX.note(8); const B = bounds(); const gy = rnd(B.y0 + 20 * S, B.y1); addTreat(s.x, gy, gy - s.y, 'star'); return true;
+    }
+  }
+  return false;
+}
+
+cv.addEventListener('pointerdown', e => {
+  ac(); hint = false;
+  if (intro.on) { skipIntro(e.clientX, e.clientY); return; }
+  if (studioOpen) { if (preview) { preview.giggle = 1; SFX.giggle(); } return; }
+  if (MODE === 'map') { mapTap(e.clientX, e.clientY); return; }
+  ls.idle = 0;
+  const x = e.clientX, y = e.clientY;
+  const a = { type: 'empty', x, y, sx: x, sy: y, moved: false, obj: null };
+  const s = snakeAt(x, y);
+  if (s) { a.type = 'snake'; a.obj = s; }
+  else { const p = propAt(x, y); if (p) { a.type = 'obj'; a.obj = p; } else if (decorTap(x, y)) a.type = 'decor'; }
+  pointers.set(e.pointerId, a);
+});
+document.querySelectorAll('#tray .btn').forEach(b => b.addEventListener('pointerdown', e => {
+  e.preventDefault(); ac(); hint = false; ls.idle = 0;
+  if (b.dataset.k === 'design') { openStudio(); return; }
+  if (b.releasePointerCapture) b.releasePointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { type: 'tray', kind: b.dataset.k, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false, obj: null });
+}));
+addEventListener('pointermove', e => {
+  const a = pointers.get(e.pointerId); if (!a) return;
+  const dx = e.clientX - a.x, dy = e.clientY - a.y;
+  a.x = e.clientX; a.y = e.clientY;
+  if (!a.moved && Math.hypot(a.x - a.sx, a.y - a.sy) > 12) {
+    a.moved = true;
+    if (a.type === 'snake' && LEVEL) a.type = 'empty'; // no carrying the snake home in levels
+    if (a.type === 'obj' && LEVEL && a.obj.fixed) a.type = 'empty';
+    if (a.type === 'snake') { if (a.obj.tunnel) { a.type = 'empty'; } else { a.obj.held = true; a.obj.toHole = null; SFX.squeak(); } }
+    if (a.type === 'obj') { a.obj.held = true; SFX.tok(); }
+    if (a.type === 'tray') startTrayDrag(a);
+    if (a.type === 'decor') a.type = 'empty';
+  }
+  if (a.moved && a.obj && a.obj.held) {
+    // keep the held thing under the finger: ground y = finger y + its height
+    if (a.type === 'snake') moveSnake(a.obj, dx, dy); else { a.obj.x += dx; a.obj.y += dy; }
+  }
+});
+function endPointer(e) {
+  const a = pointers.get(e.pointerId); if (!a) return;
+  pointers.delete(e.pointerId);
+  const B = bounds();
+  if (!a.moved) {
+    if (a.type === 'snake') { if (LEVEL && LEVEL.onTapSnake) LEVEL.onTapSnake(a.obj); else turnSnake(a.obj); }
+    else if (a.type === 'obj') { if (a.obj.bridge && LEVEL && LEVEL.tapFood) berryOnBridge(a.obj, a.x); else tapProp(a.obj); }
+    else if (a.type === 'empty') {
+      if (LEVEL && !LEVEL.tapFood) { burst(a.x, a.y, 6, { c: ['#fff', '#ffe45c'], shape: 'star', size: 6, g: 0, life: .5 }); SFX.tok(); }
+      else { const gy = clamp(a.y, B.y0, B.y1); addTreat(a.x, gy, 120 * S + (gy - a.y)); SFX.drop(); }
+    }
+    else if (a.type === 'tray') trayTap(a.kind);
+    return;
+  }
+  if (a.obj && a.obj.held) dropHeld(a.obj, a.type === 'snake');
+}
+addEventListener('pointerup', endPointer);
+addEventListener('pointercancel', endPointer);
+
+function dropHeld(o, isSnake) {
+  const B = bounds();
+  o.held = false;
+  // land where it was hovering: its ground point, clamped into the play area
+  const nx = clamp(o.x, B.x0, B.x1), ny = clamp(o.y, B.y0, B.y1);
+  if (isSnake) { moveSnake(o, nx - o.x, ny - o.y); o.liftV = 0; }
+  else { o.x = nx; o.y = ny; o.vz = 0; if (o.kind === 'hole') { o.z = 0; dust(o.x, o.y, 12); SFX.thud(); } snapLog(o); }
+}
+function startTrayDrag(a) {
+  const B = bounds(), k = a.kind, z = 60 * S, gx = a.x, gy = a.y + z;
+  if (k === 'snake') { const s = addSnake(gx, gy, z); s.held = true; a.obj = s; a.type = 'snake'; SFX.squeak(); }
+  else if (k === 'food') { a.obj = addTreat(gx, gy, z); a.obj.held = true; a.type = 'obj'; }
+  else if (k === 'sweep') { a.type = 'empty'; }
+  else { capKind(k); a.obj = addProp(k, gx, gy, z); a.obj.held = true; a.type = 'obj'; SFX.tok(); }
+}
+function trayTap(k) {
+  const B = bounds(), x = rnd(B.x0 + 40 * S, B.x1 - 40 * S), y = rnd(B.y0 + 20 * S, B.y1 - 20 * S), z = y - 10; // falls from the top of the screen
+  if (k === 'snake') { addSnake(x, y, z); SFX.squeak(); }
+  else if (k === 'food') { for (let i = 0; i < 3; i++) addTreat(clamp(x + rnd(-80, 80) * S, B.x0, B.x1), clamp(y + rnd(-50, 50) * S, B.y0, B.y1), z + rnd(0, 80)); SFX.drop(); }
+  else if (k === 'sweep') {
+    for (const p of props) poof(p.x, p.y - p.z); for (const t of treats) poof(t.x, t.y - t.z);
+    props.length = 0; treats.length = 0; for (const s of snakes) { s.toHole = null; if (s.tunnel) s.tunnel.hole = false; }
+    SFX.sweep();
+  }
+  else if (k === 'egg') { addProp('egg', x, y, z); SFX.drop(); }
+  else if (k === 'hole') { addProp('hole', x, y, 0); dust(x, y, 12); SFX.thud(); }
+  else { capKind(k); const p = addProp(k, ls.stream && k === 'log' ? (ls.stream.x0 + ls.stream.x1) / 2 : x, y, z); snapLog(p); SFX.drop(); }
+}
+function tapProp(p) {
+  p.wob = 1;
+  if (p.kind === 'rock' || p.kind === 'log') { SFX.tok(); if (!p.bridge) p.vz = 220 * S; } // a bridge stays put: a hop would drop a snake on it into the water
+  else if (p.kind === 'egg') { p.hatchT -= 2.5; SFX.crack(); burst(p.x, p.y - p.h * .6, 4, { c: '#fff8e7', shape: 'shard', size: 6, up: -150, g: 400, life: .6 }); }
+  else if (p.kind === 'bush') bushTap(p);
+  else if (p.kind === 'nest') SFX.note(3);
+  else if (p.kind === 'hole') { SFX.note(Math.floor(rnd(0, 6))); burst(p.x, p.y, 8, { c: ['#fff', '#ffe45c'], shape: 'star', size: 6, up: -200, g: 260, life: 1 }); }
+  else { SFX.boing(); p.vz = 360 * S; }
+}
+function hatch(p) {
+  props.splice(props.indexOf(p), 1);
+  burst(p.x, p.y - p.h * .5, 14, { c: ['#fff8e7', '#efe0bd'], shape: 'shard', size: 10, up: -260, g: 600, life: 1.2 });
+  burst(p.x, p.y - p.h, 5, { c: ['#ff5c8a', '#ff8fb1'], shape: 'heart', size: 10, up: -160, g: -40, min: 20, max: 70, life: 1.5 });
+  const b = addSnake(p.x, p.y, 0, { pal: p.pal, pattern: p.pattern, eyes: p.eyes, size: .5, len: 8, baby: true, mom: p.mom });
+  b.vz = 420 * S; b.giggle = 1.2; SFX.hatch(); emote('wow', b, .7);
+}
+function onPropLand(p, hard) {
+  SFX.thud(); dust(p.x, p.y, 8); p.wob = 1;
+  if (p.kind === 'egg') { if (hard) p.hatchT -= 1; return; }
+  if (!hard || p.kind === 'hole') return;
+  for (const s of snakes) for (let j = 0; j < s.segs.length; j += 2) {
+    const g = s.segs[j]; if (g.z < 0) continue;
+    if (Math.hypot(g.x - p.x, g.y - p.y) < (p.r || 20 * S) + segR(s, j) * .5) { turnSnake(s, true); break; }
+  }
+}
+
+/* ---------------- update ---------------- */
+function update(dt) {
+  time += dt; fade = Math.max(0, fade - dt * 2.5);
+  for (const s of snakes) updateSnake(s, dt);
+  for (const p of props) { p.age += dt; p.wob = Math.max(0, p.wob - dt * 2.5); fall(p, dt, hard => onPropLand(p, hard)); }
+  for (const p of props.filter(p => p.kind === 'egg' && !p.held && p.z <= 0)) {
+    p.hatchT -= dt; p.nextWob -= dt;
+    if (p.nextWob < 0) { p.wob = 1; p.nextWob = clamp(p.hatchT * .3, .3, 2); if (p.hatchT < 5) SFX.crack(); }
+    if (p.hatchT <= 0) hatch(p);
+  }
+  for (const t of treats) {
+    t.age += dt;
+    fall(t, dt, () => SFX.tok());
+    if (ls.stream || t.to) keepBerryDry(t, dt);
+    if (t.kind === 'star' && t.z > 5 && Math.random() < .6) parts.push({ x: t.x + rnd(-6, 6), y: t.y - t.z, vx: 0, vy: 0, g: 0, life: 0, max: .6, c: '#fff6b0', size: 3 * S, shape: 'dot', rot: 0, vr: 0 });
+  }
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.life += dt; if (p.life > p.max) { parts.splice(i, 1); continue; }
+    p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= (1 - dt * 1.5); p.rot += p.vr * dt;
+  }
+  for (const a of pointers.values()) if (a.type === 'empty' && a.moved && Math.random() < .7)
+    parts.push({ x: a.x + rnd(-8, 8), y: a.y + rnd(-8, 8), vx: rnd(-20, 20), vy: rnd(-40, 0), g: 0, life: 0, max: .7, c: pick(['#fff', '#ffe45c', '#ff9ed8']), size: 5 * S, shape: 'star', rot: 0, vr: 3 });
+  if (world === 0) {
+    for (const f of decor.flowers) { f.bloom = Math.max(0, f.bloom - dt * .8); f.spin += dt * (CLASSIC ? .3 + f.bloom * 8 : f.bloom * 5); }
+    for (const c of decor.clouds) { c.x += c.v * dt; if (c.x > W + 100 * c.s) c.x = -100 * c.s; c.puff = Math.max(0, c.puff - dt * 2); }
+  } else if (world === 1) {
+    decor.bubbleT -= dt;
+    if (decor.bubbleT < 0) { decor.bubbleT = rnd(.3, .8); decor.bubbles.push({ x: rnd(0, W), y: H + 20, r: rnd(6, 18) * S, v: rnd(40, 90) * S, ph: rnd(0, TAU) }); }
+    for (const s of snakes) if (!s.tunnel && Math.random() < dt * 1.5) decor.bubbles.push({ x: s.x, y: s.y - s.z - s.lift, r: rnd(3, 7) * S, v: rnd(50, 80) * S, ph: rnd(0, TAU) });
+    for (let i = decor.bubbles.length - 1; i >= 0; i--) { const b = decor.bubbles[i]; b.y -= b.v * dt; b.x += Math.sin(time * 2 + b.ph) * 20 * dt; if (b.y < -30) decor.bubbles.splice(i, 1); }
+    for (const s of decor.shells) s.open = Math.max(0, s.open - dt * .6);
+  } else {
+    for (const s of decor.stars) if (s.gone) s.gone = Math.max(0, s.gone - dt);
+    for (const f of decor.flies) { f.a += rnd(-2, 2) * dt; f.x += Math.cos(f.a) * 25 * S * dt; f.y += Math.sin(f.a) * 25 * S * dt;
+      if (f.x < 0 || f.x > W || f.y < gTop() - 100 * S || f.y > H) f.a += Math.PI; }
+  }
+}
+
+/* ---------------- drawing helpers ---------------- */
+function circle(x, y, r, c) { cx.beginPath(); cx.arc(x, y, Math.max(.1, r), 0, TAU); cx.fillStyle = c; cx.fill(); }
+function ell(x, y, rx, ry, c) { cx.beginPath(); cx.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), 0, 0, TAU); cx.fillStyle = c; cx.fill(); }
+function starPath(x, y, r, rot = 0) {
+  cx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = rot - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .48 : r; cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  cx.closePath();
+}
+// Android WebView 91 lacks roundRect. All game rectangles use one radius.
+function roundedRect(x, y, w, h, radius) {
+  if (cx.roundRect) return cx.roundRect(x, y, w, h, radius);
+  const r = Math.min(radius, w / 2, h / 2);
+  cx.moveTo(x + r, y);
+  cx.arcTo(x + w, y, x + w, y + h, r);
+  cx.arcTo(x + w, y + h, x, y + h, r);
+  cx.arcTo(x, y + h, x, y, r);
+  cx.arcTo(x, y, x + w, y, r);
+  cx.closePath();
+}
+
+function heartPath(x, y, s) {
+  cx.beginPath(); cx.moveTo(x, y + s * .35);
+  cx.bezierCurveTo(x - s * 1.1, y - s * .4, x - s * .5, y - s * 1.1, x, y - s * .45);
+  cx.bezierCurveTo(x + s * .5, y - s * 1.1, x + s * 1.1, y - s * .4, x, y + s * .35);
+}
+const shadowA = () => world === 2 ? .25 : world === 1 ? .1 : .14;
+function shadow(x, y, rx, ry, z) { const k = 1 / (1 + Math.max(0, z) / (110 * S)); ell(x, y, rx * (2 - k) * .7 + rx * .3, ry * (2 - k) * .7 + ry * .3, `rgba(0,0,0,${shadowA() * k})`); }
+
+/* ---------------- world backgrounds ---------------- */
+function drawGarden() {
+  if (CLASSIC) { drawGardenOriginal(); return; }
+  cx.drawImage(meadow,0,0);
+  skyLook.clouds = true;
+  for (const c of decor.clouds) {
+    const s = c.s * (1 + c.puff * .25);
+    cx.save(); if (window.cloudSquish) cloudSquish(c); cx.drawImage(cloudPaint,c.x-100*s,c.y-60*s,200*s,120*s); cx.restore();
+  }
+  const sunX = MODE === 'map' && H > W * 1.15 ? W * .22 : W * .5;
+  cx.save(); cx.translate(sunX, H * .1); if (window.sunPose) sunPose(sunX, H * .1);
+  if(!paintedPiece('sun',-65*S,-63*S,130*S,126*S)){
+  cx.save(); cx.rotate(time * .25); cx.fillStyle = '#ffe680';
+  for (let i = 0; i < 12; i++) { cx.rotate(TAU / 12); cx.beginPath(); roundedRect(48 * S, -6 * S, 22 * S, 12 * S, 6 * S); cx.fill(); }
+  cx.restore();
+  circle(0, 0, 42 * S, '#ffd23f');
+  circle(-14 * S, -6 * S, 4 * S, '#7a4a00'); circle(14 * S, -6 * S, 4 * S, '#7a4a00');
+  cx.strokeStyle = '#7a4a00'; cx.lineWidth = 3.5 * S; cx.lineCap = 'round'; cx.beginPath(); cx.arc(0, 4 * S, 14 * S, .3, Math.PI - .3); cx.stroke();
+  circle(-24 * S, 8 * S, 6 * S, 'rgba(255,120,90,.45)'); circle(24 * S, 8 * S, 6 * S, 'rgba(255,120,90,.45)');
+  }
+  cx.restore();
+  cx.strokeStyle = '#52845499'; cx.lineWidth = 2*S; cx.lineCap = 'round';
+  for (const t of decor.tufts) { cx.beginPath(); for (const a of [-.5, 0, .5]) { cx.moveTo(t.x, t.y); cx.lineTo(t.x + Math.sin(a + Math.sin(time * 2 + t.x) * .1) * 12 * S, t.y - Math.cos(a) * 12 * S); } cx.stroke(); }
+}
+function drawFlowers(){
+  if (CLASSIC) return; // the original look draws its flowers in drawGardenOriginal
+  for (const f of decor.flowers) {
+    const s = S * (.70 + .09*Math.sin(f.k*4) + f.bloom * .52);
+    const lean=Math.sin(time*1.25+f.k*3)*.06;
+    cx.save(); cx.translate(f.x,f.y); cx.scale(S,S);
+    const bed=cx.createRadialGradient(0,22,0,0,22,27);
+    bed.addColorStop(0,'#45663255'); bed.addColorStop(1,'#45663200');
+    cx.save();cx.translate(0,15);cx.scale(1,.38);ell(0,22,28,28,bed);cx.restore();
+    cx.rotate(lean);
+    cx.beginPath();cx.moveTo(-1,24);cx.quadraticCurveTo(4,10,0,0);
+    cx.strokeStyle='#55804cb0';cx.lineWidth=2.2;cx.stroke();
+    for(const side of [-1,1]){
+      cx.save();cx.translate(0,23);cx.scale(side,1);
+      const length=17+5*Math.sin(f.k+side);
+      cx.beginPath();cx.moveTo(0,0);
+      cx.quadraticCurveTo(length*.74,2,length,-12);
+      cx.quadraticCurveTo(6,-13,0,0);
+      const wash=cx.createLinearGradient(0,0,length,-12);
+      wash.addColorStop(0,'#34724fb0');wash.addColorStop(1,'#8aa449ae');
+      cx.fillStyle=wash;cx.fill();cx.restore();
+    }
+    cx.restore();
+    cx.save(); cx.translate(f.x, f.y); cx.rotate(f.spin+lean);
+    const petal=flowerArt[f.k%5];
+    if(paintedPiece(petal,-24*s,-23*s,48*s,46*s)){cx.restore();continue;}
+    for (let i = 0; i < 6; i++) { cx.rotate(TAU / 6); cx.beginPath(); cx.ellipse(15 * s, 0, 12 * s, 8 * s, 0, 0, TAU); cx.fillStyle = f.c; cx.globalAlpha=.78; cx.fill(); }
+    cx.restore();
+    circle(f.x, f.y, 9 * s, '#ffe45c'); circle(f.x - 3 * s, f.y - 3 * s, 3 * s, 'rgba(255,255,255,.7)');
+  }
+}
+function drawOcean() {
+  let g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2cc6e6'); g.addColorStop(.6, '#127bb8'); g.addColorStop(1, '#0a4d8c');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  cx.save(); cx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 5; i++) {
+    const x = W * (i + .5) / 5 + Math.sin(time * .4 + i) * 40 * S;
+    cx.fillStyle = 'rgba(255,255,255,.05)'; cx.beginPath(); cx.moveTo(x - 30 * S, 0); cx.lineTo(x + 30 * S, 0); cx.lineTo(x + 140 * S, H); cx.lineTo(x - 20 * S, H); cx.fill();
+  }
+  cx.restore();
+  // sandy seabed texture
+  cx.fillStyle = 'rgba(245,215,142,.18)';
+  for (let i = 0; i < 40; i++) ell((i * 137.5) % W, gTop() + ((i * 89) % (H - gTop())), 30 * S, 8 * S, 'rgba(245,215,142,.12)');
+  for (const w of decor.weeds) {
+    if(pieces.kelp){
+      cx.save(); cx.translate(w.x,H-92);
+      cx.rotate(.13*Math.sin(time*1.4+w.ph));
+      cx.scale(Math.cos(w.ph)>0?1:-1,1);
+      paintedPiece('kelp',-w.h*.34,-w.h,w.h*.48,w.h);
+      cx.restore();continue;
+    }
+    cx.strokeStyle = w.c; cx.lineWidth = 11 * S; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(w.x, H);
+    for (let k = 1; k <= 5; k++) cx.lineTo(w.x + Math.sin(time * 1.4 + w.ph + k * .7) * 12 * S * k / 2.5, H - w.h * k / 5);
+    cx.stroke();
+  }
+  cx.fillStyle = '#f5d78e'; cx.beginPath(); cx.moveTo(0, H);
+  for (let x = 0; x <= W + 20; x += 20) cx.lineTo(x, (CLASSIC ? H - 46 * S : H - 100 - 15 * S) + Math.sin(x * .015) * 7 * S);
+  cx.lineTo(W, H); cx.fill();
+  for (const s of decor.shells) {
+    const r = 28 * S;
+    cx.save(); cx.translate(s.x, s.y);
+    if(pieces.shell){
+      if(s.open>0)paintedPiece('pearl',-10*S,-18*S,20*S,20*S);
+      cx.translate(-r,0);cx.rotate(-s.open*1.1);cx.translate(r,0);
+      paintedPiece('shell',-r,-r,2*r,1.8*r);
+      cx.restore();continue;
+    }
+    cx.beginPath(); cx.arc(0, 0, r, 0, Math.PI); cx.closePath(); cx.fillStyle = s.c; cx.fill();
+    if (s.open > 0) circle(0, -4 * S, 9 * S, '#fff');
+    cx.translate(-r, 0); cx.rotate(-s.open * 1.1); cx.translate(r, 0);
+    cx.beginPath(); cx.arc(0, 0, r, Math.PI, TAU); cx.closePath(); cx.fillStyle = s.c; cx.fill();
+    cx.strokeStyle = 'rgba(0,0,0,.15)'; cx.lineWidth = 2.5 * S;
+    for (let i = 1; i < 6; i++) { const a = Math.PI + i * Math.PI / 6; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(Math.cos(a) * r * .9, Math.sin(a) * r * .9); cx.stroke(); }
+    cx.restore();
+  }
+}
+function drawNight() {
+  const gt = gTop();
+  let g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b0630'); g.addColorStop(.55, '#33186b'); g.addColorStop(1, '#4b2389');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  for (const s of decor.sky) circle(s.x, s.y, s.r * (.6 + .4 * Math.sin(time * 2 + s.ph)), 'rgba(255,255,255,.8)');
+  const mx = W * .5, my = H * .13, mr = 42 * S;
+  if(!paintedPiece('moon',mx-mr,my-mr,2*mr,2*mr)){
+  cx.save(); cx.shadowColor = '#fff6c4'; cx.shadowBlur = 40 * S; circle(mx, my, mr, '#fff4c2'); cx.restore();
+  circle(mx - 16 * S, my + 14 * S, 8 * S, 'rgba(220,200,140,.6)'); circle(mx + 18 * S, my - 16 * S, 6 * S, 'rgba(220,200,140,.6)');
+  cx.strokeStyle = '#8a7340'; cx.lineWidth = 3 * S; cx.lineCap = 'round';
+  cx.beginPath(); cx.arc(mx - 13 * S, my - 4 * S, 6 * S, .2, Math.PI - .2); cx.stroke();
+  cx.beginPath(); cx.arc(mx + 13 * S, my - 4 * S, 6 * S, .2, Math.PI - .2); cx.stroke();
+  cx.beginPath(); cx.arc(mx, my + 8 * S, 8 * S, .3, Math.PI - .3); cx.stroke();
+  }
+  for (const s of decor.stars) {
+    if (s.gone) continue;
+    const r = 17 * S * (1 + .15 * Math.sin(time * 3 + s.ph));
+    if(paintedPiece('star',s.x-r,s.y-r,2*r,2*r))continue;
+    cx.save(); cx.shadowColor = '#ffe45c'; cx.shadowBlur = 20 * S; starPath(s.x, s.y, r, Math.sin(time + s.ph) * .2); cx.fillStyle = '#ffe45c'; cx.fill(); cx.restore();
+  }
+  g = cx.createLinearGradient(0, gt, 0, H); g.addColorStop(0, '#2a1458'); g.addColorStop(1, '#1a0b3a');
+  cx.fillStyle = g; cx.beginPath(); cx.moveTo(0, H);
+  for (let x = 0; x <= W + 20; x += 20) cx.lineTo(x, gt - Math.sin(x / W * Math.PI) * 40 * S);
+  cx.lineTo(W, H); cx.fill();
+}
+function drawFlies() {
+  if (world !== 2) return;
+  cx.save(); cx.shadowColor = '#d8ff6a'; cx.shadowBlur = 12 * S;
+  for (const f of decor.flies) circle(f.x, f.y, 3 * S * (.6 + .4 * Math.sin(time * 5 + f.ph)), '#e8ff8a');
+  cx.restore();
+}
+
+/* ---------------- props ---------------- */
+function drawHole(p) {
+  const k = Math.min(1, p.age * 5), r = p.r * k * (1 + p.wob * .15), [dark, rim] = WD().hole, y = p.y - p.z;
+  if (p.z > 1) shadow(p.x, p.y, r, r * .4, p.z);
+  const hw = 2.5 * r, hh = hw * (pieces.hole ? pieces.hole.aspect : .55); // painted hole: a round pit seen at a low angle, centred like the flat one
+  if(!paintedPiece('hole',p.x-hw/2,y-hh/2,hw,hh)){
+  ell(p.x, y, r * 1.15, r * .62, rim);
+  ell(p.x, y + r * .05, r, r * .5, dark);
+  ell(p.x, y + r * .2, r * .75, r * .28, 'rgba(0,0,0,.35)');
+  }
+  // little eyes peek out of empty holes now and then
+  if ((time + p.x) % 7 < .9 && !snakes.some(s => s.tunnel)) { circle(p.x - 7 * S, y, 3 * S, '#fff'); circle(p.x + 7 * S, y, 3 * S, '#fff'); }
+}
+function drawLogShadow(p) { cx.save(); cx.translate(p.x, p.y + 3 * S); cx.rotate(p.ang); ell(0, 0, p.len / 2 + 6 * S, p.r * .9, `rgba(0,0,0,${shadowA() / (1 + p.z / (110 * S))})`); cx.restore(); }
+function drawLog(p) {
+  const w = 1 + Math.sin(p.wob * 20) * p.wob * .06;
+  cx.save(); cx.translate(p.x, p.y - p.r * .7 - p.z); cx.rotate(p.ang); cx.scale(w, 1 / w);
+  const L = p.len, r = p.r;
+  if (pieces.log) {
+    // Rotate the painted axis onto the climb path without flattening the cut end.
+    const width=L*.97, height=width*pieces.log.aspect;
+    cx.rotate(-.28);
+    paintedPiece('log',-width/2,-height/2,width,height);
+    cx.restore();
+    return;
+  }
+  const bark = world === 2 ? '#5b3b6e' : world === 1 ? '#a08568' : '#9b6a3c', dark = world === 2 ? '#3a2148' : world === 1 ? '#6e5a44' : '#6b4423';
+  cx.beginPath(); roundedRect(-L / 2 - 3 * S, -r - 3 * S, L + 6 * S, 2 * r + 6 * S, r + 3 * S); cx.fillStyle = dark; cx.fill();
+  cx.beginPath(); roundedRect(-L / 2, -r, L, 2 * r, r); cx.fillStyle = bark; cx.fill();
+  cx.strokeStyle = dark; cx.lineWidth = 2.5 * S; cx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) { const xx = -L / 2 + L * (i + .6) / 5.4; cx.beginPath(); cx.moveTo(xx, -r * .55 + (i % 2) * 4 * S); cx.lineTo(xx + 18 * S, -r * .55 + (i % 2) * 4 * S); cx.stroke(); }
+  cx.fillStyle = 'rgba(255,255,255,.18)'; cx.beginPath(); roundedRect(-L / 2 + r, -r * .8, L - 2 * r, r * .45, r * .2); cx.fill();
+  ell(L / 2, 0, r * .5, r, '#e8bd82');
+  cx.strokeStyle = '#b98a4f'; cx.lineWidth = 2 * S; cx.beginPath(); cx.ellipse(L / 2, 0, r * .3, r * .6, 0, 0, TAU); cx.stroke();
+  if (world === 0) { ell(-L * .15, -r * .9, 9 * S, 4 * S, '#5fbf4e'); ell(-L * .15 + 8 * S, -r * .95, 6 * S, 3 * S, '#86d96c'); }
+  cx.restore();
+}
+function drawRock(p) {
+  const [fill, edge] = WD().rock, r = p.r, h = p.h, sq = Math.sin(p.wob * 18) * p.wob * .12;
+  shadow(p.x, p.y + 2 * S, r * 1.1, r * .42, p.z);
+  cx.save(); cx.translate(p.x, p.y - p.z); cx.scale(1 + sq, 1 - sq);
+  const stone = 'rock';
+  if (pieces[stone]) {
+    const height=2*r*pieces[stone].aspect;
+    paintedPiece(stone,-r,r*.12-height,2*r,height);
+    cx.restore();
+    return;
+  }
+  if (world === 2) { cx.shadowColor = fill; cx.shadowBlur = 24 * S; }
+  const path = () => { cx.beginPath(); cx.moveTo(-r, 0); cx.bezierCurveTo(-r * 1.05, -h * .75, -r * .4, -h * 1.05, r * .1, -h); cx.bezierCurveTo(r * .8, -h * .95, r * 1.1, -h * .45, r, 0); cx.quadraticCurveTo(0, r * .32, -r, 0); };
+  path(); cx.lineWidth = 6 * S; cx.strokeStyle = edge; cx.stroke(); cx.shadowBlur = 0; cx.fillStyle = fill; cx.fill();
+  ell(-r * .35, -h * .62, r * .26, h * .13, 'rgba(255,255,255,.45)');
+  ell(r * .3, -h * .2, r * .45, h * .12, 'rgba(0,0,0,.08)');
+  if (world === 1) { for (let i = 0; i < 5; i++) circle(Math.sin(p.seed + i * 2) * r * .6, -h * (.25 + (i % 3) * .2), 3.5 * S, '#ffd0c4'); }
+  else if (world === 0) { ell(-r * .5, -h * .15, r * .3, h * .1, '#7fc96a'); }
+  cx.restore();
+}
+function drawEgg(p) {
+  const w = Math.sin(p.wob * 22) * p.wob * .3, ew = 17 * S, eh = 22 * S, k = Math.min(1, p.age * 5);
+  const cr = (p.hatchT < 5) + (p.hatchT < 3) + (p.hatchT < 1.4);
+  shadow(p.x, p.y + 2 * S, ew * 1.1, ew * .4, p.z);
+  cx.save(); cx.translate(p.x, p.y - p.z); cx.rotate(w); cx.scale(k, k);
+  const path = () => { cx.beginPath(); cx.moveTo(0, -eh * 2.1); cx.bezierCurveTo(ew * 1.05, -eh * 2.1, ew * 1.25, -eh * .2, 0, 0); cx.bezierCurveTo(-ew * 1.25, -eh * .2, -ew * 1.05, -eh * 2.1, 0, -eh * 2.1); };
+  if (WD().glow) { cx.shadowColor = p.pal.a; cx.shadowBlur = 18 * S; }
+  if(!paintedPiece('egg',-ew,-2*eh,2*ew,2*eh)){
+  path(); cx.lineWidth = 4 * S; cx.strokeStyle = '#cdbb92'; cx.stroke(); cx.shadowBlur = 0; cx.fillStyle = '#fff8e7'; cx.fill();
+  cx.save(); path(); cx.clip();
+  circle(-ew * .45, -eh * 1.5, 5 * S, p.pal.a); circle(ew * .5, -eh * 1.05, 6 * S, p.pal.b === '#ffffff' ? p.pal.c : p.pal.b); circle(-ew * .3, -eh * .5, 4.5 * S, p.pal.c); circle(ew * .25, -eh * 1.8, 3.5 * S, p.pal.a);
+  cx.restore();
+  ell(-ew * .4, -eh * 1.45, ew * .22, eh * .3, 'rgba(255,255,255,.8)');
+  }
+  if (cr) {
+    cx.strokeStyle = '#6b5a3a'; cx.lineWidth = 2.5 * S; cx.lineJoin = 'round'; cx.beginPath();
+    const n = cr * 3, x0 = -ew * .95; cx.moveTo(x0, -eh);
+    for (let i = 1; i <= n; i++) cx.lineTo(x0 + i * ew * 1.9 / 9, -eh + (i % 2 ? -5 : 4) * S);
+    cx.stroke();
+  }
+  if (cr >= 3) { ell(0, -eh * 1.02, ew * .5, eh * .16, '#3a2a14'); circle(-4 * S, -eh * 1.02, 2.2 * S, '#fff'); circle(4 * S, -eh * 1.02, 2.2 * S, '#fff'); }
+  cx.restore();
+}
+function drawTreat(t) {
+  const a = Math.min(1, t.age * 4), s = (1 + Math.sin(a * Math.PI) * .35) * a * S;
+  const bob = t.z <= 0 ? Math.sin(time * 4 + t.x) * 2 * S : 0;
+  shadow(t.x, t.y + 6 * S, 13 * S, 5 * S, t.z);
+  cx.save(); cx.translate(t.x, t.y - t.z + bob - 6 * S); cx.scale(s, s); cx.rotate(t.rot);
+  const tw=t.kind==='pearl'?28:34;
+  if(paintedPiece(t.kind,-tw/2,-tw/2,tw,tw)){
+    cx.restore();return;
+  }
+  if (t.kind === 'berry') {
+    circle(0, 0, 15, '#a3122e'); circle(0, 0, 13, '#ff3b5c'); circle(-5, -5, 4.5, 'rgba(255,255,255,.75)');
+    cx.fillStyle = '#3fae3a'; cx.beginPath(); cx.ellipse(6, -15, 9, 4.5, -.5, 0, TAU); cx.fill();
+    cx.strokeStyle = '#6b3b10'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(0, -12); cx.lineTo(1, -19); cx.stroke();
+  } else if (t.kind === 'pearl') {
+    cx.shadowColor = '#fff'; cx.shadowBlur = 14;
+    const g = cx.createRadialGradient(-4, -4, 2, 0, 0, 14); g.addColorStop(0, '#fff'); g.addColorStop(1, '#ffc4e6');
+    circle(0, 0, 13, g); cx.shadowBlur = 0; circle(-4, -5, 3.5, '#fff');
+  } else {
+    cx.shadowColor = '#ffe45c'; cx.shadowBlur = 18; starPath(0, 0, 17, time * 2); cx.fillStyle = '#ffe45c'; cx.fill();
+    cx.shadowBlur = 0; circle(-4, -2, 2, '#7a5a00'); circle(4, -2, 2, '#7a5a00');
+  }
+  cx.restore();
+}
+
+/* ---------------- snakes ---------------- */
+function patternColor(s, j, pat) {
+  const c = s.pal;
+  switch (pat) {
+    case 0: return Math.floor((j + 1) / 3) % 2 ? c.b : c.a;
+    case 1: return c.a;
+    case 2: return [c.a, c.b, c.c][Math.floor(j / 2) % 3];
+    default: return `hsl(${(j * 16 - time * 90 + s.id * 50) % 360 + 360},90%,62%)`;
+  }
+}
+const patAt = (s, j) => s.paint && Math.abs(j - s.paint.i) > s.paint.t * 32 ? s.paint.from : s.pattern;
+function drawSnakeShadow(s) {
+  if(flowingPaint && paintStudy && s.skin){
+    cx.save();cx.beginPath();
+    for(let j=0;j<s.segs.length;j++){
+      const g=s.segs[j],r=segR(s,j);
+      if(g.z< -r*.5)continue;
+      const x=g.x+2*S,y=g.y+r*.56;
+      cx.moveTo(x+r,y);cx.ellipse(x,y,r,r*.62,0,0,TAU);
+    }
+    cx.fillStyle='rgba(45,42,37,'+(.12/(1+s.lift/(90*S)))+')';
+    cx.fill();cx.restore();return;
+  }
+  for (let j = s.segs.length - 1; j >= 0; j -= 1) {
+    const g = s.segs[j], r = segR(s, j); if (g.z < -r * .5) continue;
+    shadow(g.x + 3 * S, g.y + r * .45, r, r * .5, g.z + s.lift);
+  }
+}
+function drawSnake(s) {
+  const G = s.segs, n = G.length, C = s.pal, R = baseR * s.size;
+  // screen positions (+ dangle when carried)
+  const P = G.map((g, j) => {
+    const r0 = segR(s, j), sink = g.z < 0 ? clamp(1 + g.z / (r0 * .9), 0, 1) : 1;
+    const dangle = s.held ? Math.sin(time * 10 - j * .6) * 6 * S * (j / n) : 0;
+    return { x: g.x + dangle, y: g.y - g.z - s.lift + (s.held ? j * .8 * S : 0), r: r0 * sink, r0, under: g.z < -r0 * .5, gz: g };
+  });
+  // dirt bumps where the body is underground
+  for (const [j, p] of P.entries()) if (p.under) { const r = p.r0 * .8 + 4 * S; if (world === 0 && drawIcon(j % 2 ? 'dirt2' : 'dirt1', p.gz.x, p.gz.y + r * .35, r * 2.4, true)) continue; ell(p.gz.x, p.gz.y, r, r * .55, WD().dirt); ell(p.gz.x - r * .3, p.gz.y - r * .2, r * .35, r * .18, 'rgba(255,255,255,.2)'); }
+  if (WD().glow) for (let j = n - 1; j >= 0; j--) if (!P[j].under) circle(P[j].x, P[j].y, P[j].r + 10 * S, C.a + '2a');
+  if (drawWatercolor(s,P)) return;
+  for (let j = n - 1; j >= 0; j--) if (!P[j].under) circle(P[j].x, P[j].y, P[j].r + (CLASSIC ? 3.5 : 1.6) * S, C.out);
+  for (let j = n - 1; j >= 1; j--) if (!P[j].under) circle(P[j].x, P[j].y, P[j].r, patternColor(s, j, patAt(s, j)));
+  for (let j = n - 1; j >= 1; j--) {
+    const p = P[j]; if (p.under) continue;
+    if (patAt(s, j) === 1 && j % 4 === 2) {
+      const a = P[j - 1], b = P[Math.min(n - 1, j + 1)], ang = Math.atan2(a.y - b.y, a.x - b.x) + Math.PI / 2, side = (j % 8 === 2 ? 1 : -1);
+      circle(p.x + Math.cos(ang) * p.r * .35 * side, p.y + Math.sin(ang) * p.r * .35 * side, p.r * .42, C.b);
+    }
+    if (s.smooth) continue; // upright intro snakes: per-bead shine stacks into a column of rings
+    if (CLASSIC) circle(p.x - p.r * .28, p.y - p.r * .34, p.r * .33, 'rgba(255,255,255,.28)');
+    else circle(p.x - p.r * .28, p.y - p.r * .34, p.r * .56, 'rgba(255,250,219,.11)');
+  }
+  if (!P[0].under) drawHead(s, P);
+}
+// Cartoon mouth (redone 2026-12-17). One mouth in one place: the resting smile is the top lip, and talking opens
+// a rounded "D" below it, so nothing jumps between smiling and speaking. In head space x runs from the eyes toward the chin.
+// Talking (lipsync.js): open with the voice; o/u rounder and narrower, i/e wider and flatter with top teeth, s/f a teeth slit.
+function cartoonMouth(R, s, C) {
+  const o = Math.min(1, s.talk || 0), r = s.talkRound || 0, w = s.talkWide || 0, z = s.talkHiss || 0;
+  const x0 = R * .62, half = R * (.27 + .06 * o) * (1 - .38 * r + .2 * w), bend = R * (.12 - .05 * r);
+  const depth = R * (.02 + .27 * o) * (1 + .3 * r - .3 * w);
+  cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = C.out; cx.lineWidth = 3 * S;
+  const lip = () => { cx.moveTo(x0, -half); cx.quadraticCurveTo(x0 + bend, 0, x0, half); };
+  if (o < .06) { cx.beginPath(); lip(); cx.stroke(); return; }
+  const low = x0 + bend * .5 + depth * 1.75; // the chin side of the open mouth
+  cx.beginPath(); lip();
+  cx.bezierCurveTo(low, half * (.95 - .25 * r), low, -half * (.95 - .25 * r), x0, -half); cx.closePath();
+  cx.fillStyle = '#5a1030'; cx.fill();
+  cx.save(); cx.clip();
+  cx.fillStyle = '#ff7d95'; cx.beginPath(); cx.ellipse(low - depth * .45, 0, depth * .55 + 1, half * .62, 0, 0, Math.PI * 2); cx.fill(); // tongue
+  const teeth = Math.max(z, w * .7) * Math.min(1, o * 3);
+  if (teeth > .1) { cx.globalAlpha = Math.min(1, teeth * 1.3); cx.fillStyle = '#fffaf0'; cx.beginPath(); cx.ellipse(x0 + bend * .5, 0, R * .07 + depth * .12, half * .8, 0, 0, Math.PI * 2); cx.fill(); cx.globalAlpha = 1; }
+  cx.restore();
+  cx.beginPath(); lip(); cx.bezierCurveTo(low, half * (.95 - .25 * r), low, -half * (.95 - .25 * r), x0, -half); cx.closePath(); cx.stroke();
+}
+function drawHead(s, P) {
+  const h = P[0], nx = P[1] || { x: h.x - 1, y: h.y }, C = s.pal;
+  let ang = Math.atan2(h.y - nx.y, h.x - nx.x) - (s.faceTwist || 0);
+  // Upright intro snakes rear up with the neck below the head. Drawn along the neck, the top-down face
+  // would show its mouth above its eyes (upside down), so turn it to look straight at the child instead.
+  if (s.smooth) ang = Math.PI / 2 + .12 * Math.sin(time * 1.6);
+  // rearing up: head points more "up" the screen
+  if (s.giggle > 0) ang += Math.sin(time * 28) * .18;
+  const R = baseR * s.size * (s.baby ? 1.5 : 1.3) * (1 + s.chomp * .12) * (h.r / Math.max(.01, segR(s, 0)));
+  const sq = Math.sin(s.squash * 12) * s.squash * .25;
+  cx.save(); cx.translate(h.x, h.y); cx.rotate(ang); cx.scale(1 - sq, 1 + sq);
+  if (s.tongue > 0 && !s.smooth && !(s.talk > .02)) { // no tongue while talking, or down the neck of an upright snake facing the child
+    const L = R * (.4 + 1.1 * Math.sin(s.tongue * Math.PI)), f = Math.sin(time * 40) * .15;
+    cx.strokeStyle = '#ff3b6b'; cx.lineWidth = 4 * S; cx.lineCap = 'round';
+    cx.beginPath(); cx.moveTo(R * .9, 0); cx.lineTo(R * .9 + L, f * L);
+    cx.moveTo(R * .9 + L, f * L); cx.lineTo(R * .9 + L + 9 * S, f * L - 7 * S);
+    cx.moveTo(R * .9 + L, f * L); cx.lineTo(R * .9 + L + 9 * S, f * L + 7 * S); cx.stroke();
+  }
+  const rim = (CLASSIC ? 3.5 : 1.6) * S; ell(0, 0, R * 1.18 + rim, R + rim, C.out);
+  ell(0, 0, R * 1.18, R, patternColor(s, 0, patAt(s, 0)));
+  ell(-R * .25, -R * .35, R * .5, R * .25, 'rgba(255,255,255,.25)');
+  circle(R * .45, -R * .72, R * .2, 'rgba(255,100,140,.45)'); circle(R * .45, R * .72, R * .2, 'rgba(255,100,140,.45)');
+  if (!s.smooth) { circle(R * 1.0, -R * .16, R * .06, C.out); circle(R * 1.0, R * .16, R * .06, C.out); } // nostrils on the snout tip seen from above; a snake facing the child would wear them on its chin
+  if (s.chomp > 0) ell(R * .95, 0, R * .25 * s.chomp + 2, R * .4 * s.chomp + 2, '#5a1030');
+  else cartoonMouth(R, s, C);
+  const lk = s.look || h, lx = lk.x - h.x, ly = (lk.y - (lk.z || 0)) - h.y, ll = Math.hypot(lx, ly) || 1;
+  const la = Math.atan2(ly, lx) - ang, lm = Math.min(1, ll / (60 * S)) * R * .14;
+  for (const sd of [-1, 1]) {
+    const ex = R * .12, ey = sd * R * .42, er = R * (s.baby ? .47 : .4);
+    if (s.sleep) { cx.strokeStyle = '#222'; cx.lineWidth = 3.5 * S; cx.lineCap = 'round'; cx.beginPath(); cx.arc(ex - er * .2, ey, er * .55, -1.1, 1.1); cx.stroke(); continue; }
+    if (s.giggle > 0 || s.held) {
+      cx.strokeStyle = '#222'; cx.lineWidth = 3.5 * S; cx.lineCap = 'round';
+      cx.beginPath();
+      if (s.held) { cx.arc(ex, ey, er * .5, -Math.PI * .5, Math.PI * .5); } // happy "wheee" eyes
+      else { cx.moveTo(ex - er * .5, ey - er * .45); cx.lineTo(ex + er * .1, ey); cx.lineTo(ex - er * .5, ey + er * .45); }
+      cx.stroke(); continue;
+    }
+    cx.save(); cx.translate(ex, ey); cx.scale(1, s.blink > 0 ? .12 : 1);
+    circle(0, 0, er + 2 * S, C.out); circle(0, 0, er, '#fff');
+    const px = Math.cos(la) * lm, py = Math.sin(la) * lm;
+    circle(px, py, er * .55, '#1c1c2e'); circle(px - er * .18, py - er * .2, er * .2, '#fff');
+    cx.restore();
+    if (s.eyes === 'lashes' && !s.blink) {
+      cx.strokeStyle = '#1c1c2e'; cx.lineWidth = 2.5 * S; cx.lineCap = 'round'; cx.beginPath();
+      for (const k of [-1, 0, 1]) { cx.moveTo(ex + k * er * .55, ey + sd * er * .9); cx.lineTo(ex + k * er * .8 - er * .2, ey + sd * er * 1.45); }
+      cx.stroke();
+    }
+    if (s.eyes === 'cool' && s.giggle <= 0 && !s.held) {
+      ell(ex, ey, er * 1.12, er * 1.05, '#15151f'); ell(ex - er * .35, ey - er * .35, er * .3, er * .16, 'rgba(255,255,255,.55)');
+      if (sd > 0) { cx.strokeStyle = '#15151f'; cx.lineWidth = 4 * S; cx.beginPath(); cx.moveTo(ex, -R * .42 + er); cx.lineTo(ex, R * .42 - er); cx.stroke(); }
+    }
+  }
+  cx.restore();
+  drawHat(s, h.x, h.y - R * .9, R);
+}
+function drawHat(s, x, y, R) {
+  if (!s.hat || s.hat === 'none') return;
+  const k = R / 30;
+  cx.save(); cx.translate(x, y); cx.scale(k, k); cx.lineJoin = 'round';
+  // Painted hats (watercolor look), sized to the flat ones below. Bottom edges sit at y = 4, like theirs.
+  if (s.hat === 'flower') cx.rotate(Math.sin(time * 1.5) * .25);
+  const worn = { crown: [46, 7], bow: [50, 10], party: [36, 8], flower: [36, 13] }[s.hat];
+  if (worn && drawIcon(s.hat, 0, worn[1], worn[0], true)) { cx.restore(); return; }
+  if (s.hat === 'crown') {
+    cx.beginPath(); cx.moveTo(-18, 4); cx.lineTo(-20, -16); cx.lineTo(-9, -6); cx.lineTo(0, -20); cx.lineTo(9, -6); cx.lineTo(20, -16); cx.lineTo(18, 4); cx.closePath();
+    cx.fillStyle = '#ffd23f'; cx.fill(); cx.strokeStyle = '#b8860b'; cx.lineWidth = 3; cx.stroke();
+    circle(0, -3, 3.5, '#ff4f6d'); circle(-11, -1, 2.5, '#2ec4ff'); circle(11, -1, 2.5, '#5ccf3a');
+  } else if (s.hat === 'bow') {
+    cx.fillStyle = '#ff5fa2'; cx.strokeStyle = '#b8336d'; cx.lineWidth = 3;
+    cx.beginPath(); cx.moveTo(0, -4); cx.lineTo(-20, -16); cx.lineTo(-20, 8); cx.closePath(); cx.fill(); cx.stroke();
+    cx.beginPath(); cx.moveTo(0, -4); cx.lineTo(20, -16); cx.lineTo(20, 8); cx.closePath(); cx.fill(); cx.stroke();
+    circle(0, -4, 6, '#ff8fc4');
+  } else if (s.hat === 'party') {
+    cx.beginPath(); cx.moveTo(-15, 4); cx.lineTo(0, -32); cx.lineTo(15, 4); cx.closePath(); cx.fillStyle = '#7a5cff'; cx.fill();
+    cx.save(); cx.clip(); cx.strokeStyle = '#ffd23f'; cx.lineWidth = 5; for (let i = -40; i < 20; i += 12) { cx.beginPath(); cx.moveTo(-20, i); cx.lineTo(20, i + 14); cx.stroke(); } cx.restore();
+    circle(0, -33, 6, '#ff4f6d');
+  } else if (s.hat === 'flower') {
+    for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + time; circle(Math.cos(a) * 9, -6 + Math.sin(a) * 9, 7, '#ff9ed8'); }
+    circle(0, -6, 6, '#ffd23f');
+  }
+  cx.restore();
+}
+function drawOrderSnakes() {
+  // climbers and carried snakes go on top; otherwise nearer (lower on screen) draws later
+  return [...snakes].sort((a, b) => (a.y + (a.climb || a.lift > 5 || a.held ? 1e5 : 0) + (a.tunnel ? -1e5 : 0)) - (b.y + (b.climb || b.lift > 5 || b.held ? 1e5 : 0) + (b.tunnel ? -1e5 : 0)));
+}
+
+function drawParts() {
+  for (const p of parts) {
+    const k = 1 - p.life / p.max;
+    cx.globalAlpha = Math.min(1, k * 1.6);
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.c;
+    switch (p.shape) {
+      case 'heart': heartPath(0, 0, p.size); cx.fill(); break;
+      case 'star': starPath(0, 0, p.size * (.5 + k * .5)); cx.fill(); break;
+      case 'z': cx.font = `bold ${p.size * 3}px system-ui,sans-serif`; cx.textAlign = 'center'; cx.fillText('z', 0, 0); break;
+      case 'petal': {
+        const sprite=pieces[p.petal] && pieces[p.petal].petals && pieces[p.petal].petals[p.variant];
+        if(sprite){
+          const width=p.size*(1.58+.29*Math.sin(p.rot+p.life*7));
+          cx.drawImage(sprite,-width/2,-p.size,width,2*p.size);
+        } else { cx.beginPath(); cx.ellipse(0, 0, p.size, p.size * .55, 0, 0, TAU); cx.fill(); }
+        break;
+      }
+      case 'shard': cx.beginPath(); cx.moveTo(-p.size / 2, p.size / 3); cx.lineTo(0, -p.size / 2); cx.lineTo(p.size / 2, p.size / 3); cx.lineTo(0, 0); cx.closePath(); cx.fill(); break;
+      case 'confetti': cx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); break;
+      case 'drop': cx.beginPath(); cx.ellipse(0, 0, p.size * .6, p.size * 1.4, 0, 0, TAU); cx.fill(); break;
+      default: circle(0, 0, p.size * (.4 + k * .6), p.c);
+    }
+    cx.restore();
+  }
+  cx.globalAlpha = 1;
+}
+function drawBubbles() {
+  cx.lineWidth = 2.5 * S;
+  for (const b of decor.bubbles) {
+    cx.strokeStyle = 'rgba(230,250,255,.7)'; cx.fillStyle = 'rgba(230,250,255,.12)';
+    cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, TAU); cx.fill(); cx.stroke();
+    circle(b.x - b.r * .35, b.y - b.r * .35, b.r * .25, 'rgba(255,255,255,.8)');
+  }
+}
+function drawHint() {
+  if (!hint) return;
+  const tray = document.getElementById('tray').getBoundingClientRect();
+  const x = tray.left + 40, y = tray.top - 50 + Math.sin(time * 4) * 10, p = (time * 1.2) % 1;
+  cx.strokeStyle = `rgba(255,255,255,${1 - p})`; cx.lineWidth = 5;
+  cx.beginPath(); cx.arc(x, y + 50, 26 + p * 30, 0, TAU); cx.stroke();
+  cx.font = `56px system-ui, "Segoe UI Emoji", "Apple Color Emoji", sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.save(); cx.translate(x, y); cx.rotate(Math.PI); if (!drawIcon('hand', 0, 0, 52)) cx.fillText('👆', 0, 0); cx.restore();
+}
+
+function draw() {
+  if (MODE === 'map') { drawMap(); return; }
+  if (world === 0) drawGarden(); else if (world === 1) drawOcean(); else drawNight();
+  if (!CLASSIC) {
+  cx.save();
+  if(world===0)drawFlowers();
+  cx.globalAlpha=.65;
+  cx.drawImage(sceneryPaper,0,0);
+  cx.globalAlpha=world===0?.085:.035;
+  cx.fillStyle='#fff8e6';
+  cx.fillRect(0,0,W,H);
+  cx.restore();
+  }
+
+  // ground layer: holes, log shadows, snake shadows
+  for (const p of props) if (p.kind === 'hole' && !p.held) drawHole(p);
+  if (ls.stream) drawStream(ls.stream);
+  for (const p of props) if (p.kind === 'nest') drawNest(p.x, p.y, 1, !ls.won);
+  for (const p of props) if (p.kind === 'log') drawLogShadow(p);
+  for (const s of snakes) drawSnakeShadow(s);
+  // low layer: logs (snakes climb over them)
+  for (const p of [...props].filter(p => p.kind === 'log' && !p.held).sort((a, b) => a.y - b.y)) drawLog(p);
+  // depth-sorted layer: rocks, food and snakes by ground y
+  const items = [];
+  for (const p of props) if (p.kind === 'rock' && !p.held) items.push({ k: p.y, f: () => drawRock(p) });
+  for (const p of props) if (p.kind === 'bush') items.push({ k: p.y, f: () => drawBush(p) });
+  for (const p of props) if (p.kind === 'egg' && !p.held) items.push({ k: p.y, f: () => drawEgg(p) });
+  for (const t of treats) if (!t.held) items.push({ k: t.y, f: () => drawTreat(t) });
+  drawOrderSnakes().forEach((s, i) => { if (!s.held) items.push({ k: s.y + (s.climb || s.lift > 5 ? 1e5 + i : 0) + (s.tunnel ? -1e5 : 0), f: () => drawSnake(s) }); });
+  items.sort((a, b) => a.k - b.k).forEach(it => it.f());
+  drawFlies();
+  if (world === 1) drawBubbles();
+  // carried things float above everything
+  for (const p of props) if (p.held) { if (p.kind === 'hole') drawHole(p); else if (p.kind === 'log') drawLog(p); else if (p.kind === 'egg') drawEgg(p); else drawRock(p); }
+  for (const t of treats) if (t.held) drawTreat(t);
+  for (const s of snakes) if (s.held) drawSnake(s);
+  drawParts();
+  if (MODE === 'free') drawHint();
+  if (LEVEL) drawLevelOverlay();
+  if (fade > 0) { cx.fillStyle = `rgba(255,255,255,${fade})`; cx.fillRect(0, 0, W, H); }
+}
+
+/* =====================================================================
+   LEVELS – Garden chapter. Each level is data + a few small functions:
+   setup (place things), brain (how the snake behaves), goal, hint.
+   No fail states: snakes just keep trying until the goal happens.
+   ===================================================================== */
+let MODE = 'map', LEVEL = null, ls = {};
+const OBST = { rock: 1, egg: 1, bush: 1 };            // things snakes steer around
+const REWARD_ICON = { bow: '🎀', flower: '🌸', party: '🥳', cool: '😎', crown: '👑' };
+let progress = { done: {} };
+try { progress = JSON.parse(localStorage.getItem('wiggleSnakes.progress')) || progress; } catch (e) {}
+const saveProgress = () => { try { localStorage.setItem('wiggleSnakes.progress', JSON.stringify(progress)); } catch (e) {} };
+function unlocked(k) { const lv = LEVELS.find(l => l.reward === k); return !lv || !!progress.done[lv.id]; }
+
+function place(kind, x, y, extra) { const p = makeProp(kind, x, y, 0); Object.assign(p, extra); p.fixed = true; props.push(p); return p; }
+function playerSnake(x, y) { // the level snake is the one the child designed in the studio
+  const z = SIZES[1];
+  return addSnake(x, y, 0, { pal: palFrom(design), pattern: design.pattern, eyes: design.eyes, hat: design.hat, size: z.size, len: z.len });
+}
+function trayRect(k) {
+  const b = document.querySelector(`#tray .btn[data-k="${k}"]`);
+  if (!b || b.style.display === 'none') return null;
+  const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .3 };
+}
+function capKind(k) { // levels limit how many of a tool you can place; the oldest one poofs
+  const max = LEVEL && LEVEL.maxOf && LEVEL.maxOf[k]; if (!max) return;
+  const mine = props.filter(p => p.kind === k && !p.fixed);
+  while (mine.length >= max) { const o = mine.shift(); props.splice(props.indexOf(o), 1); poof(o.x, o.y - o.z); }
+}
+
+/* ---------- snake brains ---------- */
+// marching: keeps going the way it faces; rocks and walls bend its path
+function marchBrain(s) { return s.march ? { x: s.x + Math.cos(s.marchAng) * 400 * S, y: s.y + Math.sin(s.marchAng) * 400 * S, spd: .95, turnK: 2.6 } : null; }
+// lazy: potters around one spot; the spot moves to wherever it last ate
+function leashBrain(s, dt) {
+  if (!s.leash) return null;
+  s.wanderT -= dt;
+  if (!s.wander || s.wanderT < 0 || Math.hypot(s.wander.x - s.x, s.wander.y - s.y) < 20 * S || Math.hypot(s.wander.x - s.leash.x, s.wander.y - s.leash.y) > 120 * S) {
+    const B = bounds(); s.wander = { x: clamp(s.leash.x + rnd(-80, 80) * S, B.x0, B.x1), y: clamp(s.leash.y + rnd(-50, 50) * S, B.y0, B.y1) }; s.wanderT = rnd(2, 4);
+  }
+  return { x: s.wander.x, y: s.wander.y, spd: .6 };
+}
+// homesick: heads for the nest, uses a log bridge to cross water, paces the bank if there is none
+function bridgeBrain(s, dt) {
+  const st = ls.stream, n = ls.nest, B = bounds();
+  if (s.x > st.x1 + 10 * S) { s.wp = 0; return { x: n.x, y: n.y, spd: 1 }; }
+  const b = props.find(p => p.kind === 'log' && p.bridge && !p.held && p.z < 3);
+  if (!b) {
+    s.wp = 0; s.bankT = (s.bankT || 0) - dt;
+    if (s.bank === undefined || s.bankT < 0 || Math.abs(s.y - s.bank) < 15 * S) { s.bank = rnd(B.y0 + 20 * S, B.y1 - 20 * S); s.bankT = rnd(3, 5); }
+    return { x: st.x0 - 60 * S, y: s.bank, spd: .8 };
+  }
+  const entry = { x: st.x0 - 55 * S, y: b.y }, exit = { x: st.x1 + 70 * S, y: b.y };
+  if (s.wp !== 1 && Math.hypot(entry.x - s.x, entry.y - s.y) > 22 * S) return Object.assign({}, entry, { spd: 1 });
+  s.wp = 1;
+  if (s.x < st.x0 - 20 * S && Math.abs(s.y - b.y) > 40 * S) s.wp = 0; // drifted off, line up again
+  return Object.assign({}, exit, { spd: .8, turnK: 6 });
+}
+function tapTurnToNest(s) { // level 4: a tap turns the snake a quarter turn, toward the nest's side
+  const n = ls.nest, cross = Math.cos(s.ang) * (n.y - s.y) - Math.sin(s.ang) * (n.x - s.x);
+  s.ang = s.marchAng = s.ang + (cross > 0 ? 1 : -1) * Math.PI / 2;
+  s.vz = 380 * S; s.giggle = .6; SFX.boing(); emote('giggle', s, .4);
+  burst(s.x, s.y - s.z - baseR, 7, { c: ['#fff', s.pal.b], shape: 'star', size: 7, g: 0, life: .6 });
+}
+
+/* ---------- goals & hints ---------- */
+function nestGoal() {
+  for (const s of snakes) if (Math.hypot(s.x - ls.nest.x, s.y - ls.nest.y) < ls.nest.r * .75) { if (!s.sleep) { s.sleep = true; s.sleepT = 0; } return true; }
+  return false;
+}
+function sleepSnake(s, dt) { // curl up in the nest and snooze
+  s.sleepT += dt;
+  if (s.sleepT < 2) {
+    s.ang += 2.8 * dt; const step = 60 * S * dt * (1 - s.sleepT / 2);
+    s.x += Math.cos(s.ang) * step; s.y += Math.sin(s.ang) * step;
+    const t0 = s.trail[0]; if (Math.hypot(s.x - t0.x, s.y - t0.y) >= baseR * s.size * .3) s.trail.unshift({ x: s.x, y: s.y, z: s.z });
+  }
+  s.vz -= GRAV() * dt; s.z = Math.max(0, s.z + s.vz * dt); if (s.z === 0) s.vz = 0;
+  s.lift = 0; sampleSegs(s); tickFace(s, dt); s.tongue = 0;
+  if (Math.random() < dt * 1.3) parts.push({ x: s.x + 12 * S, y: s.y - s.z - 28 * S, vx: 14 * S, vy: -34 * S, g: 0, life: 0, max: 1.7, c: '#4b3a7a', size: 6 * S, shape: 'z', rot: rnd(-.3, .3), vr: 0 });
+}
+function rockHint() { // drag a rock just to the far side of the snake's path, so it bends toward the nest
+  const s = snakes[0], n = ls.nest, r = trayRect('rock'); if (!s || !r) return null;
+  const dx = Math.cos(s.ang), dy = Math.sin(s.ang), side = dx * (n.y - s.y) - dy * (n.x - s.x) > 0 ? -1 : 1, a = 170 * S, B = bounds();
+  return { kind: 'drag', x: r.x, y: r.y, tx: clamp(s.x + dx * a - dy * side * 22 * S, B.x0, B.x1), ty: clamp(s.y + dy * a + dx * side * 22 * S, B.y0, B.y1) };
+}
+function turnHint() { // only when a tap right now would point it at the nest
+  const s = snakes[0], n = ls.nest; if (!s || s.sleep) return null;
+  const d = Math.abs(angDiff(Math.atan2(n.y - s.y, n.x - s.x), s.ang));
+  return Math.abs(d - Math.PI / 2) < .35 ? { kind: 'tap', x: s.x, y: s.y - s.z } : null;
+}
+
+/* ---------- level objects ---------- */
+function onBridge(x, y) {
+  for (const p of props) if (p.kind === 'log' && p.bridge && !p.held && p.z < 3) { const [ax, ay, bx, by] = logEnds(p); if (segDist(x, y, ax, ay, bx, by) < 30 * S) return true; }
+  return false;
+}
+function snapLog(p) { // a log dropped near the stream snaps across it as a bridge
+  if (!p || p.kind !== 'log' || !ls.stream) return;
+  const st = ls.stream, mid = (st.x0 + st.x1) / 2;
+  if (Math.abs(p.x - mid) < 220 * S) {
+    p.x = mid; p.ang = 0; p.len = (st.x1 - st.x0) + 150 * S; p.r = 18 * S; p.bridge = true;
+    setTimeout(() => SFX.note(6), 160); burst(p.x, p.y - p.z, 12, { c: ['#fff', '#ffe45c'], shape: 'star', size: 7, g: 0, life: .8 });
+  } else p.bridge = false;
+}
+/* River safety (2026-12-17, playtest: berries landed in the river and the snake paced the bank forever).
+   A berry never stays where a snake can't get it: one that lands in the water bobs out onto the bridge, or onto
+   the nearer bank. A snake only goes for a berry it can reach, and crosses to it by the bridge. If it still makes
+   no progress, it tries another way round, and then the berry hops closer, so a child is never left waiting. */
+const bridgeLog = () => props.find(p => p.kind === 'log' && p.bridge && !p.held && p.z < 3);
+function bankSide(x) { const st = ls.stream; return !st ? 0 : x < st.x0 - baseR * .5 ? -1 : x > st.x1 + baseR * .5 ? 1 : 0; } // 0 = over the water
+function canReach(s, f) {
+  if (!ls.stream || s.tunnel) return true;
+  const me = bankSide(s.x), it = f.floor ? 0 : bankSide(f.x);
+  return (me === it && me !== 0) || !!bridgeLog() || (me === 0 && onBridge(s.x, s.y) && it === 0);
+}
+function berryOnBridge(b, x) { // tapping the bridge drops a strawberry right onto it
+  const st = ls.stream, t = addTreat(clamp(x, st.x0 + 6 * S, st.x1 - 6 * S), b.y + 2 * S, 120 * S);
+  t.floor = logHeight(t.x, t.y); SFX.drop();
+}
+function keepBerryDry(t, dt) {
+  if (t.to) { // bobbing out of the water
+    const k = Math.min(1, dt * 5); t.x += (t.to.x - t.x) * k; t.y += (t.to.y - t.y) * k;
+    if (Math.hypot(t.to.x - t.x, t.to.y - t.y) < 2 * S) { t.x = t.to.x; t.y = t.to.y; t.to = null; }
+    return;
+  }
+  if (!ls.stream) return;
+  if (t.floor) { const b = bridgeLog(); if (!b) t.floor = 0; else { t.floor = logHeight(t.x, t.y); if (t.z < t.floor) { t.z = t.floor; if (t.vz < 0) t.vz = 0; } } return; }
+  if (t.held || t.z > 2 || bankSide(t.x) !== 0) return;
+  const st = ls.stream, b = bridgeLog(), B = bounds();
+  burst(t.x, t.y, 10, { c: ['#fff', '#bfe6ff', '#3fa9e8'], size: 5, up: -140, g: 420, min: 40, max: 140, life: .6 }); SFX.tok();
+  if (b && Math.abs(t.y - b.y) < 90 * S) { t.to = { x: clamp(t.x, st.x0 + 6 * S, st.x1 - 6 * S), y: b.y + 2 * S }; t.floor = logHeight(t.to.x, b.y); }
+  else t.to = { x: t.x < (st.x0 + st.x1) / 2 ? st.x0 - baseR * 1.8 : st.x1 + baseR * 1.8, y: clamp(t.y, B.y0, B.y1) };
+  t.vz = 330 * S;
+}
+function viaBridge(s, f, R) { // the way to a berry on or across the water: to this end of the log, along it, then to the berry
+  const st = ls.stream, b = bridgeLog(); if (!b) { s.crossing = 0; return null; }
+  const me = bankSide(s.x), it = f.floor ? 0 : bankSide(f.x), on = onBridge(s.x, s.y);
+  if (me === it && me !== 0) { s.crossing = 0; return null; }
+  if (me !== 0 && s.crossing !== me) { // still on a bank: line up with this end of the log first
+    const end = { x: me < 0 ? st.x0 - 55 * S : st.x1 + 55 * S, y: b.y };
+    if (Math.hypot(end.x - s.x, end.y - s.y) > 22 * S) return end;
+    s.crossing = me;
+  }
+  if (me !== 0 && s.crossing === me && Math.abs(s.y - b.y) > 40 * S) { s.crossing = 0; return null; } // drifted off: line up again next frame
+  if (!s.crossing) s.crossing = s.x < (st.x0 + st.x1) / 2 ? -1 : 1;
+  if (it === 0) return { x: f.x, y: b.y, on: on }; // the berry is on the log: walk along it
+  if (me === it) { s.crossing = 0; return null; } // over: straight to the berry
+  return { x: it < 0 ? st.x0 - 70 * S : st.x1 + 70 * S, y: b.y, on: on };
+}
+function unstick(s, f, tgt, R, B, dt) { // no closer for a while: try another way round, then the berry hops closer
+  const key = tgt === f ? f : Math.round(tgt.x) + ',' + Math.round(tgt.y), d = Math.hypot(tgt.x - s.x, tgt.y - s.y);
+  let c = s.chase;
+  if (!c || c.f !== f) c = s.chase = { f, key, best: d, t: 0, tries: 0, way: null };
+  if (c.key !== key) { c.key = key; c.best = d; c.t = 0; }
+  if (d < c.best - R * .5) { c.best = d; c.t = 0; } else c.t += dt;
+  if (c.way) { c.way.time -= dt; if (c.way.time > 0 && Math.hypot(c.way.x - s.x, c.way.y - s.y) > R) return c.way; c.way = null; c.best = d; c.t = 0; }
+  if (c.t < 4) return null;
+  c.t = 0; c.tries++;
+  (window.stuckLog = window.stuckLog || []).push({ t: +time.toFixed(1), level: LEVEL && LEVEL.id, tries: c.tries });
+  if (c.tries < 3) { // swing out to one side, the other side next time, then come back at it
+    const a = Math.atan2(tgt.y - s.y, tgt.x - s.x) + (c.tries % 2 ? 1 : -1) * 1.9, run = R * 5;
+    c.way = { x: clamp(s.x + Math.cos(a) * run, B.x0, B.x1), y: clamp(s.y + Math.sin(a) * run, B.y0, B.y1), time: 1.8 };
+    if (ls.stream && bankSide(c.way.x) !== bankSide(s.x)) c.way.x = s.x;
+    return c.way;
+  }
+  // still stuck: the berry hops to a spot just ahead of the snake, on its own side of any water
+  let x = s.x + Math.cos(s.ang) * R * 3.5, y = s.y + Math.sin(s.ang) * R * 3.5;
+  if (props.some(p => OBST[p.kind] && !p.held && Math.hypot(x - p.x, y - p.y) < p.r + R) || (ls.stream && bankSide(x) !== bankSide(s.x))) {
+    const a = Math.atan2(f.y - s.y, f.x - s.x); x = s.x + Math.cos(a) * Math.min(d, R * 3); y = s.y + Math.sin(a) * Math.min(d, R * 3);
+    if (ls.stream && bankSide(x) !== bankSide(s.x)) x = s.x;
+  }
+  f.floor = 0; f.to = { x: clamp(x, B.x0, B.x1), y: clamp(y, B.y0, B.y1) }; f.vz = 330 * S; f.z = Math.max(f.z, 1);
+  burst(f.x, f.y - f.z, 8, { c: ['#fff', '#ffe45c'], shape: 'star', size: 6, g: 0, life: .5 }); SFX.boing();
+  s.chase = null;
+  return null;
+}
+function bushTap(p) {
+  SFX.pop(); const B = bounds();
+  const t = addTreat(clamp(p.x + rnd(-90, 90) * S, B.x0, B.x1), clamp(p.y + rnd(25, 80) * S, B.y0, B.y1), 50 * S); t.vz = 380 * S;
+  // Settle outside the bush, even when the play area is shallow.
+  const clear=p.r+baseR, dx=t.x-p.x, dy=t.y-p.y;
+  if(Math.hypot(dx,dy)<clear){
+    t.y=Math.min(B.y1,p.y+Math.sqrt(clear*clear-dx*dx));
+    if(t.y===B.y1)t.x=clamp(p.x+(dx>0?1:-1)*Math.sqrt(Math.max(0,clear*clear-(t.y-p.y)**2)),B.x0,B.x1);
+  }
+}
+function drawBush(p) {
+  const w = 1 + Math.sin(p.wob * 20) * p.wob * .08, r = p.r;
+  shadow(p.x, p.y + 4 * S, r * 1.3, r * .45, 0);
+  cx.save(); cx.translate(p.x, p.y); cx.scale(w, 1 / w);
+  if (pieces.bush) { // painted bush (watercolor look): leafy mound with the berries tucked into it
+    const bw = r * 3.1, bh = bw * pieces.bush.aspect;
+    if (paintedPiece('bush', -bw / 2, r * .3 - bh, bw, bh) && pieces.bush.sheet)
+      for (const [bx, by] of [[-.78, -.95], [.62, -1.55], [-.18, -2.05], [.88, -.7], [-.4, -.45], [.2, -1.1]]) drawApple(bx * r, by * r, 9 * S);
+    cx.restore(); return;
+  }
+  const blobs = [[-r * .62, -r * .55, r * .62], [r * .62, -r * .55, r * .62], [0, -r * .98, r * .7], [0, -r * .45, r * .78]];
+  for (const [bx, by, br] of blobs) circle(bx, by, br + 4 * S, '#2f7a2a');
+  for (const [bx, by, br] of blobs) circle(bx, by, br, '#4cb543');
+  ell(-r * .3, -r * 1.28, r * .3, r * .14, 'rgba(255,255,255,.3)');
+  for (const [bx, by] of [[-.62, -.5], [.5, -.78], [-.12, -1.12], [.68, -.3], [-.22, -.35], [.15, -.62]]) {
+    drawApple(bx * r, by * r, 7.5 * S);
+  }
+  cx.restore();
+}
+// Match the entrance, not the outer artwork. Fractions measured on the painted sprites.
+const burrowStyles = {
+  meadow: ['burrow', .53, .47, .61],
+  slate: ['burrow-slate', .51, .49, .63],
+  daisy: ['burrow-daisy', .52, .49, .62],
+  fern: ['burrow-fern', .51, .49, .65]
+};
+const gardenHomes = {3:'slate',4:'daisy',5:'fern',6:'fern',7:'slate',8:'fern',10:'daisy',11:'slate'};
+function drawBurrow(x,y,r) {
+  const style = MODE === 'level' && LEVEL && gardenHomes[LEVEL.id];
+  const [name,mouth,u,v] = burrowStyles[style || 'meadow'];
+  const im=iconImage(name);
+  if (!im || im.failed) return false;
+  if (!im.naturalWidth) return true;
+  const w=r*.96/mouth, h=w*im.naturalHeight/im.naturalWidth;
+  cx.drawImage(im,x-u*w,y-v*h,w,h);
+  return true;
+}
+function drawNest(x, y, k = 1, glow = false) {
+  const rx = 54 * S * k, ry = 31 * S * k;
+  if (glow) { const q = (time * .8) % 1; cx.strokeStyle = `rgba(255,236,120,${.9 * (1 - q)})`; cx.lineWidth = 5 * S; cx.beginPath(); cx.ellipse(x, y, rx * (1 + q * .5), ry * (1 + q * .5), 0, 0, TAU); cx.stroke(); }
+  ell(x, y + 5 * S * k, rx * 1.06, ry * 1.06, 'rgba(0,0,0,.15)');
+  // Align the opening with the existing goal; the grassy roof rises above it.
+  if (drawBurrow(x,y,rx)) return;
+  ell(x, y, rx, ry, '#a0682e');
+  ell(x, y - 2 * S * k, rx * .72, ry * .62, '#5b3612');
+  ell(x, y + 1 * S * k, rx * .58, ry * .42, '#7a4a1c');
+  cx.strokeStyle = '#d8a15a'; cx.lineWidth = 2.5 * S * k;
+  for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; cx.beginPath(); cx.ellipse(x + Math.cos(a) * rx * .86, y + Math.sin(a) * ry * .86, 10 * S * k, 3 * S * k, a + .7, 0, Math.PI); cx.stroke(); }
+}
+// Watercolor stream (snake-art/icons.py, sheet 64180): a looping painted water tile drifting downstream inside the same
+// wobbling banks, painted grassy banks down both edges, and soft ripple strokes. False: draw the flat stream.
+function paintedStream(st, y0) {
+  const water = iconImage('water'), bank = iconImage('bank');
+  if (!water || water.failed || bank.failed) return false;
+  if (!water.naturalWidth || !bank.naturalWidth) return true; // still loading: leave the meadow showing
+  const w = st.x1 - st.x0, k = w * 1.15 / water.naturalWidth, th = water.naturalHeight * k, off = (time * 38 * S) % th;
+  const edge = (y, side) => side ? st.x1 + Math.sin(y * .04 + time * 2 + 1) * 4 * S : st.x0 + Math.sin(y * .04 + time * 2) * 4 * S;
+  // soft mossy wash under each bank, wider than the water's edge so the stream sits in the meadow
+  for (const side of [0, 1]) for (const [wide, a] of [[16, .12], [9, .16]]) { // two soft passes instead of a blur (cheap on phones)
+    cx.beginPath();
+    for (let y = y0 + 20 * S; y <= H + 16; y += 16) cx.lineTo(edge(y, side) + (side ? 1 : -1) * (wide + 5 * Math.sin(y * .09)) * S, y);
+    for (let y = H + 16; y >= y0 + 20 * S; y -= 16) cx.lineTo(edge(y, side), y);
+    cx.fillStyle = 'rgba(92,150,70,' + a + ')'; cx.fill();
+  }
+  const layer = paintedStream.layer || (paintedStream.layer = document.createElement('canvas'));
+  if (layer.width !== cv.width || layer.height !== cv.height) { layer.width = cv.width; layer.height = cv.height; }
+  const L = layer.getContext('2d'), dpr = cv.width / W;
+  L.setTransform(1, 0, 0, 1, 0, 0); L.clearRect(0, 0, layer.width, layer.height); L.setTransform(dpr, 0, 0, dpr, 0, 0);
+  L.save(); L.beginPath(); L.moveTo(st.x0, y0);
+  for (let y = y0; y <= H + 16; y += 16) L.lineTo(edge(y, 0), y);
+  for (let y = H + 16; y >= y0; y -= 16) L.lineTo(edge(y, 1), y);
+  L.closePath(); L.clip();
+  for (let y = y0 - th + off; y < H; y += th) L.drawImage(water, st.x0 - w * .075, y, w * 1.15, th);
+  L.strokeStyle = 'rgba(255,255,255,.35)'; L.lineWidth = 3 * S; L.lineCap = 'round';
+  const h = H - y0;
+  for (let i = 0; i < 10; i++) { const yy = y0 + ((i * 97 + time * 70 * S) % h), xx = st.x0 + w * (.2 + (i * .37) % .6); L.beginPath(); L.moveTo(xx, yy); L.quadraticCurveTo(xx + 8 * S, yy + 4 * S, xx + 16 * S, yy + 2 * S); L.stroke(); }
+  L.restore();
+  // the upstream end fades into the meadow instead of stopping at a hard line
+  L.globalCompositeOperation = 'destination-out';
+  const fade = L.createLinearGradient(0, y0, 0, y0 + 60 * S); fade.addColorStop(0, '#000'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+  L.fillStyle = fade; L.fillRect(st.x0 - 20 * S, y0 - 2, w + 40 * S, 62 * S); L.globalCompositeOperation = 'source-over';
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(layer, 0, 0); cx.restore();
+  // depth: a darker line just inside each bank and a pale glint down the middle
+  cx.save(); cx.lineCap = 'round';
+  for (const side of [0, 1]) { cx.beginPath(); for (let y = y0 + 30 * S; y <= H + 16; y += 16) cx.lineTo(edge(y, side) + (side ? -1 : 1) * 5 * S, y); cx.strokeStyle = 'rgba(28,86,140,.22)'; cx.lineWidth = 7 * S; cx.stroke(); }
+  cx.restore();
+  // painted banks: the bank strip runs unbroken down each edge (mirrored, never squashed), soft on the meadow side,
+  // with loose grass blades leaning over the water. Painted once into a cache, so phones only copy it each frame.
+  const key = [st.x0, st.x1, y0, W, H, cv.width].join();
+  let bc = paintedStream.banks;
+  if (!bc || bc.key !== key) {
+    bc = paintedStream.banks = paintedStream.banks || { c: document.createElement('canvas') }; bc.key = key;
+    const C = bc.c; C.width = cv.width; C.height = cv.height;
+    const G = C.getContext('2d'), dpr = cv.width / W; G.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const bw = 40 * S, bh = bw * bank.naturalHeight / bank.naturalWidth; // the strip at its own shape
+    const still = (y, side) => side ? st.x1 + Math.sin(y * .04 + 1) * 4 * S : st.x0 + Math.sin(y * .04) * 4 * S;
+    for (const side of [0, 1]) {
+      // loose wet blots of green and a thin line of damp earth at the water's edge, like paint pooling on the paper
+      const o = side ? 1 : -1;
+      for (let y = y0 + 30 * S; y < H + 20; y += (10 + r() * 14) * S) {
+        const e = still(y, side);
+        G.fillStyle = ['rgba(96,140,64,.10)', 'rgba(130,160,80,.12)', 'rgba(80,120,70,.09)'][Math.floor(r() * 3)];
+        G.beginPath(); G.ellipse(e + o * (10 + r() * 22) * S, y, (10 + r() * 16) * S, (12 + r() * 18) * S, 0, 0, TAU); G.fill();
+      }
+      G.beginPath(); for (let y = y0 + 34 * S; y <= H + 16; y += 12) G.lineTo(still(y, side) + o * (2 + Math.sin(y * .13) * 1.5) * S, y);
+      G.strokeStyle = 'rgba(150,120,78,.32)'; G.lineWidth = 4 * S; G.lineCap = 'round'; G.stroke();
+      const T = document.createElement('canvas'); T.width = C.width; T.height = C.height; const P = T.getContext('2d'); P.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const out = side ? 1 : -1; // the meadow side
+      for (let i = 0, y = y0 + 24 * S; y < H + bh; i++, y += bh * .82) {
+        const x = still(y + bh / 2, side) - out * 7 * S;
+        P.save(); P.translate(x, y + bh / 2); P.scale(out, i % 2 ? -1 : 1); P.drawImage(bank, -bw * .2, -bh / 2, bw, bh); P.restore();
+      }
+      // soft on the meadow side and at the top, a little ragged on the water side
+      P.globalCompositeOperation = 'destination-out';
+      for (let y = y0; y < H + 20; y += 9 * S) {
+        const e = still(y, side), g = P.createLinearGradient(e + out * bw * .15, 0, e + out * (bw * .8), 0);
+        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); P.fillStyle = g;
+        P.fillRect(Math.min(e + out * bw * .15, e + out * bw * 1.4), y, bw * 1.25, 9 * S + 1);
+        P.fillStyle = '#000'; P.beginPath(); P.arc(e - out * (8 + r() * 5) * S, y + r() * 9 * S, (3 + r() * 4) * S, 0, TAU); P.fill();
+      }
+      const top = P.createLinearGradient(0, y0 + 20 * S, 0, y0 + 70 * S); top.addColorStop(0, '#000'); top.addColorStop(1, 'rgba(0,0,0,0)');
+      P.fillStyle = top; P.fillRect(0, y0, W, 52 * S);
+      G.globalAlpha = .72; G.drawImage(T, 0, 0, W, H); G.globalAlpha = 1;
+      // loose blades over the water's edge, in the strip's own greens
+      G.lineCap = 'round';
+      for (let y = y0 + 46 * S; y < H + 10; y += (12 + r() * 26) * S) { // clumps, not a hedge
+        const n = 3 + Math.floor(r() * 4), bx = still(y, side) + out * (1 + r() * 4) * S;
+        for (let j = 0; j < n; j++) {
+          const len = (7 + r() * 12) * S, lean = (j % 3 ? -out : out) * (.15 + r() * .6), up = -(.75 + r() * .25);
+          const tx = bx + lean * len, ty = y + up * len;
+          G.strokeStyle = ['rgba(104,146,66,.6)', 'rgba(136,170,82,.6)', 'rgba(86,128,62,.55)', 'rgba(168,190,104,.6)'][Math.floor(r() * 4)];
+          G.lineWidth = (1.3 + r() * 1.2) * S; G.beginPath(); G.moveTo(bx + (r() - .5) * 4 * S, y); G.quadraticCurveTo(bx + lean * len * .2, y + up * len * .6, tx, ty); G.stroke();
+        }
+        if (r() < .06) { G.fillStyle = 'rgba(150,140,128,.85)'; G.beginPath(); G.ellipse(bx - out * 4 * S, y + 2 * S, (3 + r() * 2) * S, (2 + r()) * S, 0, 0, TAU); G.fill(); } // a pebble
+      }
+    }
+  }
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(bc.c, 0, 0); cx.restore();
+  return true;
+}
+function drawStream(st) {
+  const y0 = gTop() - 6 * S;
+  if (paintedStream(st, y0)) return;
+  // Cartoon look: rounded grassy lips that follow the water, a darker damp edge, white foam lines and dashes
+  const w = st.x1 - st.x0, h = H - y0, top = y0 + 14 * S;
+  const edge = (y, side) => side ? st.x1 + Math.sin(y * .04 + time * 2 + 1) * 4 * S : st.x0 + Math.sin(y * .04 + time * 2) * 4 * S;
+  const lip = (y, side) => edge(y, side) + (side ? 1 : -1) * (7 + 3 * Math.sin(y * .11 + side * 2)) * S;
+  const band = (f, close) => { cx.beginPath(); cx.moveTo(f(top, 0), top); for (let y = top; y <= H + 16; y += 8) cx.lineTo(f(y, 0), y);
+    for (let y = H + 16; y >= top; y -= 8) cx.lineTo(f(y, 1), y); cx.quadraticCurveTo((f(top, 0) + f(top, 1)) / 2, top - 14 * S, f(top, 0), top); cx.closePath(); };
+  band(lip); cx.fillStyle = '#4fa83f'; cx.fill();                              // grassy lip, a shade darker than the meadow
+  band((y, sd) => edge(y, sd) + (sd ? 1 : -1) * 2.5 * S); cx.fillStyle = '#3d8a45'; cx.fill(); // damp edge
+  band(edge); cx.fillStyle = '#3fa9e8'; cx.fill();
+  cx.save(); band(edge); cx.clip();
+  { const g = cx.createLinearGradient(st.x0, 0, st.x1, 0); g.addColorStop(.15, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.16)'); g.addColorStop(.85, 'rgba(255,255,255,0)'); cx.fillStyle = g; cx.fillRect(st.x0, y0, w, h + 16); } // lighter middle
+  cx.strokeStyle = 'rgba(255,255,255,.7)'; cx.lineWidth = 2.5 * S; cx.lineCap = 'round';
+  for (const side of [0, 1]) { cx.beginPath(); for (let y = top + 10 * S; y <= H + 16; y += 8) cx.lineTo(edge(y, side) + (side ? -1 : 1) * (4 + 1.5 * Math.sin(y * .07 + time * 3)) * S, y); cx.stroke(); }
+  cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = 3 * S;
+  for (let i = 0; i < 14; i++) { const yy = y0 + ((i * 97 + time * 70 * S) % h), xx = st.x0 + w * (.2 + (i * .37) % .6); cx.beginPath(); cx.moveTo(xx, yy); cx.lineTo(xx + 14 * S, yy + 3 * S); cx.stroke(); }
+  cx.restore();
+  // little grass tufts on the lips
+  cx.strokeStyle = '#3f9a36'; cx.lineWidth = 2.2 * S; cx.lineCap = 'round';
+  for (const side of [0, 1]) for (let i = 0, y = top + 30 * S; y < H; i++, y += (38 + (i * 23) % 30) * S) {
+    const x = lip(y, side) + (side ? -3 : 3) * S;
+    cx.beginPath(); for (const a of [-.5, 0, .5]) { cx.moveTo(x, y); cx.lineTo(x + Math.sin(a) * 7 * S, y - Math.cos(a) * 9 * S); } cx.stroke();
+  }
+}
+
+/* ---------- the Garden levels ---------- */
+const LEVELS = [
+  { id: 1, icon: '🍓', reward: 'bow', tools: [], bubble: 'berries', // tap the bush to feed the snake 3 berries
+    setup(B, c) { ls.bush = place('bush', B.x1 - 170 * S, c.y - 10 * S, { r: 44 * S, h: 70 * S }); playerSnake(B.x0 + 110 * S, c.y + 40 * S).ang = 0; },
+    goal: () => ls.eaten >= 3,
+    hud() {
+      drawNumber(3, W / 2 - 2 * 54 * S - 6 * S, 48 * S, 46 * S);
+      for (let i = 0; i < 3; i++) {
+        const x = W / 2 + (i - 1) * 54 * S, y = 48 * S;
+        circle(x, y, 22 * S, 'rgba(255,255,255,.9)');
+        if (ls.eaten > i) drawApple(x, y + 2 * S, 13 * S);
+        else { cx.strokeStyle = 'rgba(255,59,92,.45)'; cx.lineWidth = 3 * S; cx.setLineDash([4 * S, 4 * S]); cx.beginPath(); cx.arc(x, y, 14 * S, 0, TAU); cx.stroke(); cx.setLineDash([]); }
+      }
+    },
+    hint: () => ({ kind: 'tap', x: ls.bush.x, y: ls.bush.y - 50 * S }) },
+  { id: 2, icon: '🪺', reward: 'flower', tools: ['food'], tapFood: true, foodRange: 290, bubble: 'nest', // lure a lazy snake home with a berry trail
+    setup(B, c) { ls.nest = place('nest', B.x1 - 100 * S, B.y1 - 30 * S, { r: 54 * S }); const s = playerSnake(B.x0 + 100 * S, B.y0 + 50 * S); s.leash = { x: s.x, y: s.y }; },
+    brain: leashBrain, goal: nestGoal,
+    hint() { const s = snakes[0], n = ls.nest; if (!s) return null; const d = Math.hypot(n.x - s.x, n.y - s.y) || 1, k = Math.min(1, 190 * S / d); return { kind: 'tap', x: s.x + (n.x - s.x) * k, y: s.y + (n.y - s.y) * k }; } },
+  { id: 3, icon: '🪨', reward: 'party', tools: ['rock'], maxOf: { rock: 3 }, bubble: 'nest', // place rocks to bounce a marching snake
+    setup(B, c) { ls.nest = place('nest', c.x + 40 * S, c.y + 30 * S, { r: 54 * S }); const s = playerSnake(B.x0 + 90 * S, B.y0 + 40 * S); s.march = true; s.marchAng = s.ang = .1; },
+    brain: marchBrain, goal: nestGoal, hint: rockHint },
+  { id: 4, icon: '👆', reward: 'cool', tools: [], bubble: 'nest', onTapSnake: tapTurnToNest, // tap at the right moment to turn
+    setup(B, c) { ls.nest = place('nest', c.x + 50 * S, c.y - 30 * S, { r: 54 * S }); const s = playerSnake(B.x0 + 90 * S, B.y1 - 75 * S); s.march = true; s.marchAng = s.ang = 0; },
+    brain: marchBrain, goal: nestGoal, hint: turnHint },
+  { id: 5, icon: '🪵', reward: 'crown', tools: ['log'], maxOf: { log: 1 }, bubble: 'nest', // bridge the stream with a log
+    setup(B, c) { ls.stream = { x0: c.x - 48 * S, x1: c.x + 48 * S }; ls.nest = place('nest', B.x1 - 90 * S, c.y, { r: 54 * S }); playerSnake(B.x0 + 90 * S, c.y + 30 * S).ang = 0; },
+    brain: bridgeBrain, goal: nestGoal,
+    hint() { if (props.some(p => p.bridge && !p.held)) return null; const r = trayRect('log'); return r && { kind: 'drag', x: r.x, y: r.y, tx: (ls.stream.x0 + ls.stream.x1) / 2, ty: snakes[0] ? snakes[0].y : H / 2 }; } },
+];
+
+/* ---------- modes: map / level / free play ---------- */
+function clearScene() { stopVoice(); snakes.length = 0; props.length = 0; treats.length = 0; parts.length = 0; pointers.clear(); ls = {}; }
+function setUI() { updateVoiceButton(MODE,ls.won);
+  const tray = document.getElementById('tray'), tools = MODE === 'free' ? null : MODE === 'level' ? LEVEL.tools : [];
+  tray.style.display = tools && !tools.length ? 'none' : '';
+  tray.querySelectorAll('.btn').forEach(b => b.style.display = !tools || tools.includes(b.dataset.k) ? '' : 'none');
+  tray.style.setProperty('--n', Math.max(1, tray.querySelectorAll('.btn:not([style*="none"])').length));
+  document.querySelector('.worlds').style.display = MODE === 'map' ? 'none' : '';
+  document.getElementById('sandboxBtn').style.display = MODE === 'map' ? '' : 'none';
+  document.querySelectorAll('.worlds .btn[data-w]').forEach(b => { b.style.display = MODE === 'free' ? '' : 'none'; b.classList.toggle('on', +b.dataset.w === world); });
+  trayArt(WD().treat);
+  updateThemeButton(MODE);
+}
+function startLevel(i) {
+  closeWin(); if (studioOpen) closeStudio(); clearScene();
+  MODE = 'level'; LEVEL = LEVELS[i]; LEVEL.i = i; world = 0;
+  ls = { eaten: 0, t: 0, idle: 0, bubbleT: 3.5, won: false };
+  layoutDecor(); fade = 1;
+  const B = bounds(); LEVEL.setup(B, { x: (B.x0 + B.x1) / 2, y: (B.y0 + B.y1) / 2 });
+  setUI(); SFX.note(4); readGoal();
+}
+function goMap() {
+  closeWin(); if (studioOpen) closeStudio(); clearScene();
+  MODE = 'map'; LEVEL = null; world = 0; layoutDecor(); fade = 1;
+  refreshAvatar(); setUI();
+}
+function startFree() {
+  clearScene(); MODE = 'free'; LEVEL = null; world = 0; layoutDecor(); fade = 1;
+  starterScene(); setUI(); setSnakeIcon(); SFX.note(6);
+}
+function updateLevel(dt) {
+  ls.t += dt; ls.idle += dt; ls.bubbleT -= dt;
+  if (!ls.won && LEVEL.goal()) win(); else if(!ls.won) guideIfIdle();
+  if (ls.won) { ls.winT += dt; if (ls.winT > 1.8 && !ls.shown) showWin(); }
+}
+function win() {
+  ls.won = true; updateVoiceButton(MODE,ls.won); if(LEVEL.id!==1) narrate('win'+LEVEL.id); ls.winT = 0; SFX.party(); setTimeout(SFX.party, 450);
+  for (let i = 0; i < 4; i++) setTimeout(() => burst(rnd(W * .2, W * .8), rnd(H * .2, H * .5), 26, { c: ['#ff5fa2', '#ffd23f', '#4ab8ff', '#5ccf3a', '#a66bff'], shape: 'confetti', size: 9, up: -200, g: 380, min: 120, max: 380, life: 2 }), i * 250);
+  for (const s of snakes) s.giggle = 1.5;
+  ls.newReward = !progress.done[LEVEL.id]; progress.done[LEVEL.id] = true; saveProgress();
+}
+function showWin() {
+  ls.shown = true;
+  const r = document.getElementById('reward');
+  r.textContent = REWARD_ICON[LEVEL.reward] || ''; r.style.display = ls.newReward ? '' : 'none';
+  r.className = 'reward ' + (LEVEL.reward || ''); // the watercolor look paints the bow (bow.png)
+  document.getElementById('win').hidden = false;
+}
+function closeWin() { document.getElementById('win').hidden = true; }
+
+function drawApple(x, y, r) { // same apple as the food in the game
+  if(paintedPiece('berry',x-r*1.35,y-r*1.35,r*2.7,r*2.7))return;
+  circle(x, y, r * 1.15, '#a3122e'); circle(x, y, r, '#ff3b5c'); circle(x - r * .35, y - r * .35, r * .3, 'rgba(255,255,255,.8)');
+  cx.strokeStyle = '#6b3b10'; cx.lineWidth = Math.max(1.5, r * .18); cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x, y - r * .8); cx.lineTo(x + r * .08, y - r * 1.3); cx.stroke();
+  cx.save(); cx.translate(x + r * .45, y - r * 1.1); cx.rotate(-.5); ell(0, 0, r * .55, r * .28, '#3fae3a'); cx.restore();
+}
+function drawNumber(n, x, y, size) { // a big friendly numeral with a white outline
+  cx.font = `900 ${size}px 'Arial Rounded MT Bold', 'Nunito', system-ui, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.lineJoin = 'round'; cx.lineWidth = size * .16; cx.strokeStyle = '#fff'; cx.strokeText(String(n), x, y);
+  cx.fillStyle = '#e0213f'; cx.fillText(String(n), x, y);
+}
+function drawLevelOverlay() {
+  if (LEVEL.hud) LEVEL.hud();
+  const s = snakes[0];
+  if (s && ls.bubbleT > 0 && !ls.won) { // thought bubble: what the snake wants
+    cx.globalAlpha = clamp(Math.min(ls.bubbleT, (3.5 - ls.bubbleT) * 3), 0, 1);
+    const hy = s.y - s.z, bx = clamp(s.x + 60 * S, 70 * S, W - 70 * S), by = Math.max(60 * S, hy - 100 * S);
+    circle(s.x + 16 * S, hy - 36 * S, 5 * S, '#fff'); circle(s.x + 30 * S, hy - 54 * S, 8 * S, '#fff');
+    const wide = LEVEL.bubble !== 'nest';
+    ell(bx, by, (wide ? 82 : 60) * S, 42 * S, '#fff');
+    if (LEVEL.bubble === 'nest') drawNest(bx, by + 4 * S, .62, false);
+    else { drawNumber(3, bx - 50 * S, by + 2 * S, 40 * S); for (let i = 0; i < 3; i++) drawApple(bx - 12 * S + i * 28 * S, by + 3 * S, 11 * S); }
+    cx.globalAlpha = 1;
+  }
+  const h = !ls.won && ls.idle > (LEVEL.id === 4 ? 3 : 7) && LEVEL.hint ? LEVEL.hint() : null;
+  if (h) drawHand(h);
+}
+function drawHand(h) {
+  let x = h.x, y = h.y;
+  if (h.kind === 'drag') { const q = (time * .5) % 1, e = q < .15 ? 0 : q > .85 ? 1 : (q - .15) / .7, k = e * e * (3 - 2 * e); x = h.x + (h.tx - h.x) * k; y = h.y + (h.ty - h.y) * k; }
+  else { const q = (time * 1.3) % 1; cx.strokeStyle = `rgba(255,255,255,${1 - q})`; cx.lineWidth = 5 * S; cx.beginPath(); cx.arc(x, y, 14 * S + q * 34 * S, 0, TAU); cx.stroke(); y -= Math.abs(Math.sin(time * 5)) * 8 * S; }
+  cx.font = `${Math.max(40, 54 * S)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'top';
+  // painted hand: its fingertip (top edge) where the emoji's was
+  if (!drawIcon('hand', x + 4 * S, y - 4 * S, Math.max(36, 48 * S), 'top')) cx.fillText('👆', x + 4 * S, y - 4 * S);
+}
+
+/* ---------- map ---------- */
+let mapAvatar = null;
+const MAP_ART = { '🍓': 'berry', '🪨': 'rock', '🪵': 'log', '🥚': 'egg', '🕳️': 'hole' }; // map stop emoji -> painted piece (watercolor look)
+const MAP_ICON = { '👆': 'hand', '💤': 'zzz', '🏁': 'flag', '🤔': 'choose', '🌉': 'bridge', '🎨': 'palette', '🧱': 'wall' }; // map stop emoji -> painted icon (ic-*.png)
+const freeStopArt = new Image(); if (!CLASSIC) freeStopArt.src = 'blue-head.png';
+function mapArt(name, x, y, box) { // fit a painted piece inside a box centred on x, y
+  const art = pieces[name]; if (CLASSIC || !art) return false;
+  const w = art.aspect > 1 ? box / art.aspect : box, h = w * art.aspect;
+  return paintedPiece(name, x - w / 2, y - h / 2, w, h);
+}
+function refreshAvatar() { mapAvatar = new Image(); mapAvatar.painted=!!studyArt.blue; mapAvatar.src = snakeFace({ pal: palFrom(design), pattern: design.pattern, hat: design.hat, eyes: design.eyes, id: 0 }); }
+function mapStones() {
+  const n = LEVELS.length + 1;
+  return Array.from({ length: n }, (_, i) => {
+    const t = i / (n - 1);
+    if (H > W * 1.15) { const y0 = 150 * S, y1 = H - 80 * S; return { i, x: W / 2 + Math.sin(t * Math.PI * 2.3 + .4) * W * .28, y: y0 + t * (y1 - y0) }; }
+    const x0 = 80 * S, x1 = W - 80 * S, top = 160 * S, bot = H - 70 * S, amp = Math.min(120 * S, (bot - top) * .38);
+    return { i, x: x0 + t * (x1 - x0), y: (top + bot) / 2 + Math.sin(t * Math.PI * 2.3 + .4) * amp };
+  });
+}
+const levelOpen = i => !LEVELS[i] || i === 0 || !!progress.done[LEVELS[i - 1].id];
+function drawMap() {
+  drawGarden();
+  drawFlowers();
+  if(paintStudy && studyArt.blue && !mapAvatar.painted) refreshAvatar();
+  const st = mapStones(), cur = LEVELS.findIndex(l => !progress.done[l.id]);
+  cx.save(); cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.lineWidth = 10 * S; cx.lineCap = 'round'; cx.setLineDash([1, 22 * S]);
+  cx.beginPath(); st.forEach((p, i) => i ? cx.lineTo(p.x, p.y) : cx.moveTo(p.x, p.y)); cx.stroke(); cx.restore();
+  const emoji = px => `${px}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+  for (const p of st) {
+    const lv = LEVELS[p.i], open = levelOpen(p.i), done = lv && progress.done[lv.id], r = Math.max(30, 40 * S) * (p.i === cur ? 1 + Math.sin(time * 4) * .05 : 1);
+    shadow(p.x, p.y + r * .8, r, r * .35, 0);
+    if (p.i === cur) { const q = (time * .9) % 1; cx.strokeStyle = `rgba(255,236,120,${1 - q})`; cx.lineWidth = 6 * S; cx.beginPath(); cx.arc(p.x, p.y, r + 6 * S + q * 26 * S, 0, TAU); cx.stroke(); }
+    circle(p.x, p.y, r + 5 * S, lv ? '#b07a3a' : '#ff5fa2');
+    circle(p.x, p.y, r, '#fff6df');
+    cx.font = emoji(r * .95); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.globalAlpha = open ? 1 : .3;
+    if (lv && lv.id === 2) { drawNest(p.x, p.y + 2 * S, r / (80 * S)); }
+    else if (lv && MAP_ICON[lv.icon] && drawIcon(MAP_ICON[lv.icon], p.x, p.y + 2 * S, r * ({ '👆': .95, '🏁': 1.1, '🤔': 1.4, '🌉': 1.4, '🧱': 1.35 }[lv.icon] || 1.2))) {}
+    else if (lv && mapArt(MAP_ART[lv.icon], p.x, p.y + 2 * S, r * 1.25)) {}
+    else if (!lv && !CLASSIC && freeStopArt.complete && freeStopArt.naturalWidth) { const w = r * 1.35, h = w * freeStopArt.naturalHeight / freeStopArt.naturalWidth; cx.drawImage(freeStopArt, p.x - w / 2, p.y - h / 2 + 2 * S, w, h); }
+    else cx.fillText(lv ? lv.icon : '🐍', p.x, p.y + 2 * S); cx.globalAlpha = 1;
+    if (!open) circle(p.x, p.y, r, 'rgba(110,110,110,.3)');
+    if (done && !mapArt('star', p.x + r * .75, p.y - r * .75, r * .8)) { cx.font = emoji(r * .7); cx.fillText('⭐', p.x + r * .75, p.y - r * .75); }
+  }
+  const c = st[cur >= 0 ? cur : st.length - 1];
+  if (mapAvatar && mapAvatar.complete) { const sz = Math.max(56, 76 * S), bob = Math.abs(Math.sin(time * 3)) * 10 * S; cx.drawImage(mapAvatar, c.x - sz / 2, c.y - Math.max(30, 40 * S) - sz + 8 * S - bob, sz, sz); }
+}
+function mapTap(x, y) {
+  for (const p of mapStones()) if (Math.hypot(x - p.x, y - p.y) < Math.max(36, 50 * S)) {
+    if (!LEVELS[p.i]) startFree();
+    else if (levelOpen(p.i)) startLevel(p.i);
+    else SFX.tok();
+    return;
+  }
+  decorTap(x, y);
+}
+
+/* ---------------- snake face icons ---------------- */
+// Renders a snake's actual face (same drawing code as in the game) to an image.
+function snakeFace(s, px = 96) {
+  const c = document.createElement('canvas'); c.width = c.height = px;
+  const saved = cx, savedS = S, savedB = baseR;
+  cx = c.getContext('2d'); S = px / 96; baseR = 22 * S;
+  const fake = Object.assign({}, s, { size: 1, baby: false, chomp: 0, squash: 0, giggle: 0, held: false, blink: 0, tongue: 0, paint: null, bulges: [], segs: [{ x: 0, y: 0, z: 0 }] });
+  fake.look = { x: px * .5, y: px * 2 };
+  // body just above the head, so the face points down at you: eyes side by side, smile underneath
+  const P = [{ x: px * .5, y: px * .56, r: baseR }, { x: px * .5, y: px * .56 - 30, r: baseR }];
+  if(paintStudy && studyArt.blue){
+    useStudioPaint(fake);
+    cx.translate(px*.5,px*.55);
+    studyHead(fake,{x:0,y:1},px*.45,'blue',Math.PI/2);
+  }else drawHead(fake, P);
+  cx = saved; S = savedS; baseR = savedB;
+  return c.toDataURL();
+}
+function setSnakeIcon() {
+  const btn = document.getElementById('snakeBtn'); if (!btn || !W) return;
+  if (paintStudy) {
+    const skin=watercolorSkins[nextPaint];
+    const face=skin.face || skin.head;
+    btn.style.backgroundSize='90% auto';
+    if (!skin.icon && skin.head.naturalWidth && (skin.face || skin.color==='blue')) {
+      const tile=document.createElement('canvas');
+      tile.width=128;tile.height=Math.round(128*face.height/face.width);
+      tile.getContext('2d').drawImage(face,0,0,tile.width,tile.height);
+      skin.icon=tile.toDataURL();
+    }
+    btn.style.backgroundImage='url('+(skin.icon || 'blue-head.png')+')';
+    return;
+  }
+  const next = { pal: PALETTES[SNID % PALETTES.length], pattern: SNID % 4, hat: 'none', eyes: 'normal', id: SNID };
+  btn.style.backgroundImage = 'url(' + snakeFace(next) + ')';
+}
+
+/* ---------------- snake design studio ---------------- */
+const COLORS = ['#ff4f6d', '#ff8a3d', '#ffd23f', '#5ccf3a', '#2ec4ff', '#7a5cff', '#ff4fd8', '#ffffff', '#8a5a2b', '#2b2b3a'];
+const HATS = [['none', '⭕'], ['crown', '👑'], ['bow', '🎀'], ['party', '🥳'], ['flower', '🌸']];
+const EYES = [['normal', '👀'], ['lashes', '🥰'], ['cool', '😎']];
+const EYE_ICON = { normal: 'eyes', lashes: 'lashes', cool: 'glasses' }; // painted stand-ins (watercolor look)
+const VOICE_SWATCH = ['#ff4f6d', '#2ec4ff', '#5ccf3a', '#ffd23f']; // clover, pip, moss, noodle: matches VOICE_BY_COLOR in voice.js
+const SIZES = [{ size: .72, len: 12, f: 16 }, { size: .92, len: 19, f: 24 }, { size: 1.08, len: 30, f: 32 }];
+const design = { a: '#2ec4ff', b: '#ffffff', pattern: 0, eyes: 'normal', hat: 'none', size: 1 }; // Pip, the default snake and voice
+try { Object.assign(design, JSON.parse(localStorage.getItem('wiggleSnakes.design')) || {}); } catch (e) {}
+const saveDesign = () => { try { localStorage.setItem('wiggleSnakes.design', JSON.stringify(design)); } catch (e) {} };
+let studioOpen = false, preview = null, pt = 0;
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16); const ch = i => Math.round(((n >> i) & 255) * f).toString(16).padStart(2, '0'); return '#' + ch(16) + ch(8) + ch(0); }
+function palFrom(d) {
+  const i = COLORS.indexOf(d.b), c = COLORS[(i + 3) % COLORS.length] === d.a ? COLORS[(i + 4) % COLORS.length] : COLORS[(i + 3) % COLORS.length];
+  return { a: d.a, b: d.b, c, out: d.a === '#2b2b3a' ? '#0d0d14' : shade(d.a, .42) };
+}
+function patBg(k, p) {
+  return [`repeating-linear-gradient(45deg,${p.a} 0 9px,${p.b} 9px 18px)`,
+    `radial-gradient(circle at 30% 35%,${p.b} 0 6px,transparent 7px),radial-gradient(circle at 70% 68%,${p.b} 0 6px,transparent 7px),${p.a}`,
+    `repeating-linear-gradient(45deg,${p.a} 0 7px,${p.b} 7px 14px,${p.c} 14px 21px)`,
+    'linear-gradient(90deg,#ff4f6d,#ff8a3d,#ffd23f,#5ccf3a,#2ec4ff,#7a5cff)'][k];
+}
+function renderStudio() {
+  const p = palFrom(design), sel = c => c ? ' sel' : '';
+  const sw = (act, v, on, style, txt = '') => `<button class="btn${sel(on)}" data-act="${act}" data-v="${v}" style="${style}">${txt}</button>`;
+  document.getElementById('rowA').innerHTML = COLORS.map(c => sw('a', c, c === design.a, 'background:' + c)).join('');
+  document.getElementById('rowB').innerHTML = COLORS.map(c => sw('b', c, c === design.b, `background:radial-gradient(circle,${c} 0 45%,${design.a} 47%)`)).join('');
+  document.getElementById('rowPat').innerHTML = [0, 1, 2, 3].map(k => sw('pattern', k, k === design.pattern, 'background:' + patBg(k, p))).join('');
+  document.getElementById('rowEyes').innerHTML = EYES.map(([k, e]) => sw('eyes', k, k === design.eyes, unlocked(k) ? '' : 'opacity:.2;pointer-events:none', iconTag(EYE_ICON[k], e, '78%'))).join('');
+  document.getElementById('rowHat').style.setProperty('--hp', Math.ceil(HATS.length / 2));
+  document.getElementById('rowHat').innerHTML = HATS.map(([k, e]) => sw('hat', k, k === design.hat, unlocked(k) ? '' : 'opacity:.2;pointer-events:none', k === 'none' && !CLASSIC ? '' : iconTag(k === 'sun' ? 'sunhat' : k, e, '74%'))).join('');
+  document.getElementById('rowSize').innerHTML = SIZES.map((z, i) => sw('size', i, i === design.size, '', CLASSIC ? `<span style="font-size:${z.f}px">🐍</span>` : `<img src="blue-head.png" alt="" style="height:${Math.round(z.f * 1.2)}px">`)).join('');
+  // Voice: tap to hear it. Until one is tapped, the main colour picks the voice (voice.js).
+  document.getElementById('rowVoice').innerHTML = SNAKE_VOICES.map((v, i) => sw('voice', v, v === snakeVoice(), 'background:' + VOICE_SWATCH[i], iconTag('speaker', '🔊', '62%'))).join('');
+}
+function applyDesign() {
+  if (!preview) return;
+  const z = SIZES[design.size];
+  Object.assign(preview, { pal: palFrom(design), pattern: design.pattern, eyes: design.eyes, hat: design.hat, size: z.size, len: z.len });
+  if(paintStudy) useStudioPaint(preview);
+}
+function openStudio() {
+  studioOpen = true; hint = false;
+  document.body.classList.add('studio-on'); document.getElementById('studio').hidden = false;
+  renderStudio();
+  preview = makeSnake(W * .5, H * .25, { preview: true, ang: 0 }); SNID--;
+  applyDesign(); SFX.note(4);
+}
+function closeStudio() { studioOpen = false; preview = null; document.body.classList.remove('studio-on'); document.getElementById('studio').hidden = true; }
+document.getElementById('studio').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const act = b.dataset.act, v = b.dataset.v;
+  if (act === 'close') { closeStudio(); SFX.tok(); return; }
+  if (act === 'done') {
+    const B = bounds(), z = SIZES[design.size], y = rnd(B.y0 + 40 * S, B.y1 - 20 * S);
+    const s = addSnake(W * .5, y, y - 10, { pal: palFrom(design), pattern: design.pattern, eyes: design.eyes, hat: design.hat, size: z.size, len: z.len });
+    closeStudio(); SFX.party(); s.giggle = 1.5; return;
+  }
+  if (act === 'dice') {
+    design.a = pick(COLORS); do design.b = pick(COLORS); while (design.b === design.a);
+    delete design.voice; design.pattern = Math.floor(rnd(0, 4)); design.eyes = pick(EYES.filter(e => unlocked(e[0])))[0]; design.hat = pick(HATS.filter(h => unlocked(h[0])))[0]; design.size = Math.floor(rnd(0, 3));
+    SFX.boing();
+  } else if (act === 'voice') {
+    design.voice = v; previewVoice(v);
+  } else {
+    design[act] = (act === 'pattern' || act === 'size') ? +v : v;
+    if (act === 'a' && design.b === design.a) design.b = design.a === '#ffffff' ? '#ffd23f' : '#ffffff';
+    SFX.pop();
+  }
+  renderStudio(); applyDesign(); saveDesign(); if (preview) { preview.giggle = .7; preview.tongue = 1; }
+});
+function updateStudio(dt) {
+  if (!preview) return;
+  const panel = document.getElementById('studio').getBoundingClientRect(), side = panel.left > W * .2; // landscape: panel on the right
+  const top = side ? H : panel.top, mid = side ? panel.left / 2 : W * .5;
+  const cyy = side ? H * .5 : Math.max(90, top * .55), ax = Math.min((side ? panel.left : W) * .3, 260 * S), ay = side ? Math.min(H * .18, 90 * S) : Math.max(20, Math.min(top * .22, 90 * S));
+  pt += dt * .9;
+  preview.x = mid + Math.cos(pt) * ax; preview.y = cyy + Math.sin(pt * 2) * ay;
+  const t0 = preview.trail[0];
+  if (Math.hypot(preview.x - t0.x, preview.y - t0.y) >= baseR * preview.size * .3) preview.trail.unshift({ x: preview.x, y: preview.y, z: 0 });
+  preview.phase += dt * 6; sampleSegs(preview); tickFace(preview, dt);
+  preview.look = { x: preview.x + Math.cos(pt + 1) * 80, y: preview.y + Math.sin(pt * 2 + 1) * 40 };
+}
+
+/* ---------------- boot ---------------- */
+// Old and small-memory phones (often handed down to children) paint fewer pixels: the phone says so
+// (MainActivity.lowMemory, or navigator.deviceMemory), or the game notices slow frames and steps down itself.
+const LOW_MEM = (() => { try { if (window.GameVoice && GameVoice.lowMemory && GameVoice.lowMemory()) return true; } catch (e) {}
+  return !!(navigator.deviceMemory && navigator.deviceMemory <= 2) || location.search.includes('lowmem'); })();
+let pixelBudget = LOW_MEM ? 921600 : 2073600, maxDPR = LOW_MEM ? 1.5 : 2; // 1280x720 or 1920x1080 canvas pixels
+const perf = { t: 0, frames: 0, steps: 0 };
+function watchSpeed(rawDt) { // after the first seconds, a slow phone gets a lighter canvas (twice at most)
+  if (perf.steps >= 2 || document.hidden || rawDt > .25) return;
+  perf.t += rawDt; perf.frames++;
+  if (perf.t < 4) return;
+  const fps = perf.frames / perf.t; perf.t = 0; perf.frames = 0;
+  if (fps < 40 && DPR > 1.01) { perf.steps++; pixelBudget *= .55; maxDPR = Math.max(1, DPR * .75); resize(); }
+}
+function resize() {
+  W = innerWidth; H = innerHeight;
+  // Limit canvas memory on high-density tablets while keeping touch coordinates in CSS pixels.
+  DPR = Math.min(maxDPR, window.devicePixelRatio || 1, Math.sqrt(pixelBudget / Math.max(1, W * H)));
+  cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  S = clamp(Math.min(W, H) / 720, .6, 1.5);
+  baseR = 22 * S; if (!CLASSIC) paintLandscape();
+  layoutDecor();
+}
+// Turning the phone (or a split screen) mid-play: levels were laid out for the old shape, so a nest or bush
+// could end up off the screen and the level could not be finished. Lay the level out again for the new shape;
+// in free play, move everything to the same place within the new playing field.
+let fitShape = null, fitTimer = 0;
+function refit() {
+  const was = fitShape; fitShape = { W, H, B: bounds() };
+  if (!was || (Math.abs(was.W - W) < was.W * .12 && Math.abs(was.H - H) < was.H * .12)) return;
+  if (MODE === 'map' || studioOpen) return;
+  const talking = intro.on && intro.phase !== 'wait';
+  if (MODE === 'level' && LEVEL && !ls.won && !talking) { startLevel(LEVEL.i); return; }
+  // Free play, a finished level or a level whose hello is still playing: same place in the new field.
+  const a = was.B, b = fitShape.B, seen = new Set();
+  const mx = x => b.x0 + (x - a.x0) * (b.x1 - b.x0) / Math.max(1, a.x1 - a.x0), my = y => b.y0 + (y - a.y0) * (b.y1 - b.y0) / Math.max(1, a.y1 - a.y0);
+  const move = o => { if (o && !seen.has(o) && typeof o.x === 'number' && typeof o.y === 'number') { seen.add(o); o.x = mx(o.x); o.y = my(o.y); } };
+  props.forEach(move); treats.forEach(move);
+  for (const s of snakes) { move(s); (s.trail || []).forEach(move); move(s.wander); move(s.leash); }
+  if (MODE === 'level') for (const k in ls) move(ls[k]);
+}
+addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(refit, 250); });
+let last = performance.now();
+function loop(now) {
+  const rawDt = (now - last) / 1000, dt = Math.min(.05, rawDt); last = now; watchSpeed(rawDt);
+  if (studioOpen) { time += dt; updateStudio(dt); draw(); cx.fillStyle = 'rgba(255,255,255,.55)'; cx.fillRect(0, 0, W, H); if (preview) { drawSnakeShadow(preview); drawSnake(preview); } drawParts(); }
+  else { update(dt); if (LEVEL) updateLevel(dt); draw(); if (intro.on) { updateIntro(dt); drawIntro(); } }
+  requestAnimationFrame(loop);
+}
+document.querySelectorAll('.worlds .btn[data-w]').forEach(b => b.addEventListener('click', () => { ac(); hint = false; setWorld(+b.dataset.w); }));
+document.getElementById('snd').addEventListener('click', e => { muted = !muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; e.currentTarget.classList.toggle('muted', muted); if (!muted) SFX.pop(); });
+addEventListener('resize', resize);
+resize(); fitShape = { W, H, B: bounds() };
+function starterScene() {
+  const B = bounds(), mx = (B.x0 + B.x1) / 2, my = (B.y0 + B.y1) / 2;
+  addSnake(mx - 160 * S, my + 30 * S, 0);
+  addSnake(mx + 160 * S, my - 20 * S, 0).ang = Math.PI;
+  addProp('rock', mx - 20 * S, my - 50 * S, 0);
+  addProp('rock', B.x1 - 120 * S, B.y1 - 40 * S, 0);
+  const lg = addProp('log', mx + 20 * S, my + 80 * S, 0); lg.ang = .15;
+}
+for(const skin of watercolorSkins)skin.head.addEventListener('load',setSnakeIcon);
+setSnakeIcon();
+document.getElementById('homeBtn').addEventListener('click', () => { ac(); SFX.tok(); goMap(); });
+document.getElementById('mapBtn').addEventListener('click', () => { SFX.tok(); goMap(); });
+document.getElementById('againBtn').addEventListener('click', () => startLevel(LEVEL.i));
+document.getElementById('nextBtn').addEventListener('click', () => { const n = LEVEL.i + 1; if (n < LEVELS.length) startLevel(n); else goMap(); });
+document.getElementById('sandboxBtn').addEventListener('click', () => { ac(); startFree(); });
+// #sandbox in the link opens straight into free play
+initVoiceControls();
+if (location.hash === '#local-test') { preference='local'; ask.hidden=true; startLevel(0); } else if (location.hash === '#voice-test') { preference='on'; ask.hidden=true; startLevel(0); } else if (location.hash === '#sandbox') startFree(); else { goMap(); startIntro(); }
+// Hold the scene until the watercolor pieces are in, so the flat original art never flashes first.
+if (!CLASSIC) { cv.style.opacity = 0; cv.style.transition = 'opacity .3s'; const shown = performance.now();
+  (function reveal() { if (Object.keys(BAKED).every(k => pieces[k] && !pieces[k].waiting) || performance.now() - shown > 4000) cv.style.opacity = 1; else setTimeout(reveal, 50); })(); }
+requestAnimationFrame(loop);
+</script><script src="thinking.js"></script><script src="accessories.js"></script><script src="maker.js"></script><script src="store.js"></script><script src="map-roll.js"></script><script src="sky-tap.js"></script>
+</body>
+</html>
+
+
+
